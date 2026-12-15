@@ -1,0 +1,41 @@
+equality patterns of length <= 10: words=142417
+binary words of length <= 16: words=206929
+AAB templates: 270696
+structured words: 60000
+
+words=266934 with p>1=266545 internal events before c*=392968 near-doubling pairs=7998 weight-a cuts after them=2987 candidate lists=725325 longest list=39
+
+ok    Lemma 2.2  unbordered halves (both one-sided forms): tested=10208012 failed=0
+ok    Lemma 2.3  k < c* < p, cuts in (k,c*) internal: tested=266545 failed=0
+ok    Lemma 2.4  gap lemma as quoted: tested=2685356 failed=0
+ok    Lemma 2.5  maximum-crossing lemma as quoted: tested=9787917 failed=0
+ok    Lemma 2.6  square containment as quoted: tested=1064233 failed=0
+ok    Sec. 3     extension stops before the end (H+d<n): tested=392968 failed=0
+ok    Sec. 3     terminal block is primitive: tested=392968 failed=0
+ok    Def. 3.1   f(F) exists (an unbordered rotation t>=1): tested=392968 failed=0
+ok    Lemma 3.2  N=H+f is the first cut after H with mu>=d: tested=392968 failed=0
+ok    Lemma 3.2  squares in (H,N) lie inside FF: tested=221173 failed=0
+ok    Lemma 3.3  N <= c*: tested=392968 failed=0
+ok    Lemma 3.3  mu(N) >= 2d: tested=392968 failed=0
+ok    Lemma 3.3  non-unit mu < d/2 on (H,N): tested=76145 failed=0
+ok    Lemma 3.3  C exists, H-d<C<=H, mu(C)=d: tested=392968 failed=0
+ok    Lemma 3.3  non-unit mu < d/2 on (C,N): tested=121020 failed=0
+ok    Lemma 4.1  one long run per period of (AAB)^Z: tested=270696 failed=0
+ok    Sec. 4     near-doubling has D > 2a: tested=7998 failed=0
+ok    Lemma 4.2  mu < 2a/3 or mu = a on (H_i,N_i): tested=3346 failed=0
+ok    Lemma 4.2  same bound on (C_i,N_i) (used in proof): tested=4877 failed=0
+ok    Lemma 4.2  weight-a cut: endpoint G, block, N_h=N_i: tested=2987 failed=0
+ok    Lemma 4.2  all weight-a cuts share one run: tested=2987 failed=0
+ok    Sec. 5.2   target block equals source block: tested=3562 failed=0
+ok    Lemma 5.2  short-window occurrences form a progression: tested=71633 failed=0
+ok    Lemma 5.1  candidate list has at most 112 pairs: tested=725325 failed=0
+ok    Lemma 5.1  (d,H) is in the list for every internal event: tested=1599466 failed=0
+ok    Lemma 6.1  dyadic spacing (pairwise form): tested=561059 failed=0
+ok    Sec. 6     plain scan returns c*: tested=266545 failed=0
+ok    Remark 3.5 every threshold is a scan position: tested=27249 failed=0
+ok    Lemma A.1  two-stream enumeration: tested=21955718 failed=0
+ok    Thm. A.2   period primitive: tested=266934 failed=0
+ok    Thm. B.2   longest repeated prefix via BlockMax: tested=266545 failed=0
+ok    Thm. C.1   local-period query, all four cases: tested=8377786 failed=0
+
+PASS

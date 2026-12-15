@@ -8,13 +8,17 @@ These programs are independent, definition-level checkers for the structural cla
 
 The second checker uses a fixed-capacity array of packed 32-bit slots sufficient for its test suite. The theoretical space proof is the scale-by-scale 30-bit field argument in the paper; the fixed capacity in the checker should not be mistaken for a general input-size implementation.
 
-Run both programs with a C++20 compiler:
+`lemma_audit.cpp` shares no code with the two programs above. They follow one scan and check what that scan meets; this program checks each lemma in the generality in which the paper states it, at every cut (or pair of cuts) that satisfies the hypotheses. It covers the quoted lemmas of Kosolobov (unbordered halves, leftmost cut, gap, maximum crossing, square containment), the threshold and doubling lemmas, the `AAB` run lemma, near-doubling reuse, the candidate-list and short-window lemmas, the pairwise form of dyadic spacing, and the plain scan. It also runs the procedures of the appendices (two-stream enumeration, the period, `k` through BlockMax, and the four-case local-period query) with naive occurrence search and compares them with the definitions; the other checkers take these values from direct loops and never exercise those procedures. A failed check does not abort: every check reports its count and its shortest counterexample, and the exit status is nonzero if any failed.
+
+Run all three programs with a C++20 compiler:
 
 ```sh
 g++ -std=c++20 -O2 threshold_audit.cpp -o threshold_audit
 ./threshold_audit
 g++ -std=c++20 -O2 threshold_constant_audit.cpp -o threshold_constant_audit
 ./threshold_constant_audit
+g++ -std=c++20 -O2 lemma_audit.cpp -o lemma_audit
+./lemma_audit
 ```
 
 The output files in this directory are the stdout captured from the reruns used for this repository. Passing finite tests is evidence about the tested cases and implementation invariants; it does not replace the proofs in the paper.
@@ -47,3 +51,11 @@ The constant-space checker includes a regression for the word
 `mu(6)=1`, `mu(7)=10`. It guards against incorrectly asserting
 that the threshold cut must have local period exactly equal to the
 source event's weight.
+
+## Inputs of the lemma checker
+
+The exhaustive suites of the two threshold checkers stop at length 11, where no near-doubling pair exists (their `near` counter is 0 there), so near-doubling is reached only through the recursive family and one constructed `AAB` shape. The lemma checker therefore adds structured words: random words, perturbed periodic words, towers of nested `AAB` templates, fixed points of random morphisms, and concatenated powers, most of them wrapped as `# T # T[0:L) #` so that the cuts before the leftmost critical cut cover `T`. The recorded run has 392,968 internal events before the critical cut, 7,998 near-doubling pairs, and 2,987 weight-`a` cuts after such pairs.
+
+`./lemma_audit P B S` changes the pattern length, the binary length, and the number of structured words; the defaults are `10 16 60000` and take a few seconds. A run with `11 21 1500000` (4,416,096 words, 201,214 near-doubling pairs) also passed every check; its output is not recorded here.
+
+The same limits apply as above: these are finite tests of the lemma statements. They do not test the amortized time bound, and no program in this directory implements the linear-time algorithm.
