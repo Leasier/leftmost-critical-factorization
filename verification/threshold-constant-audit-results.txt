@@ -1,0 +1,22 @@
+REGRESSION aabbabbabaaa p=10 k=2 mu(6)=1 mu(7)=10 H=6 f=1
+RGS n=1 count=1 events=0 hits=0
+RGS n=2 count=3 events=0 hits=0
+RGS n=3 count=8 events=0 hits=0
+RGS n=4 count=23 events=0 hits=0
+RGS n=5 count=75 events=0 hits=0
+RGS n=6 count=278 events=0 hits=0
+RGS n=7 count=1155 events=0 hits=0
+RGS n=8 count=5295 events=5 hits=0
+RGS n=9 count=26442 events=50 hits=0
+RGS n=10 count=142417 events=356 hits=0
+RGS n=11 count=820987 events=2296 hits=0
+Kos n=17 hits=0 partial=0 near=0 recurrences=0 maxweight=0.3
+Kos n=41 hits=0 partial=0 near=0 recurrences=0 maxweight=0.487805
+Kos n=97 hits=0 partial=0 near=0 recurrences=0 maxweight=0.742268
+Kos n=225 hits=0 partial=0 near=0 recurrences=0 maxweight=0.995556
+Kos n=513 hits=0 partial=0 near=0 recurrences=0 maxweight=1.24756
+Kos n=1153 hits=0 partial=0 near=0 recurrences=0 maxweight=1.4987
+Kos n=2561 hits=2 partial=1 near=2 recurrences=2 maxweight=1.50722
+Kos n=5633 hits=6 partial=3 near=8 recurrences=6 maxweight=1.58353
+Kos n=12289 hits=14 partial=8 near=20 recurrences=14 maxweight=1.65644
+PASS count=847005 events=49192 hits=906 partial hits=204 near=20021 recurrence=906 target records=10799 decoded pending=23715 grid updates=426121 maxweight/n=1.65644

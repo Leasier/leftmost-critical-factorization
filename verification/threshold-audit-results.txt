@@ -1,0 +1,19 @@
+RGS n=1 total=1 events=0 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0
+RGS n=2 total=3 events=0 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0
+RGS n=3 total=8 events=0 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0
+RGS n=4 total=23 events=0 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0
+RGS n=5 total=75 events=2 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0.2
+RGS n=6 total=278 events=16 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0.2
+RGS n=7 total=1155 events=94 hits=0 near=0 with a=0 stack=0 cache=0 maxweight/n=0.2
+RGS n=8 total=5295 events=509 hits=0 near=0 with a=0 stack=1 cache=0 maxweight/n=0.25
+RGS n=9 total=26442 events=2747 hits=0 near=0 with a=0 stack=1 cache=0 maxweight/n=0.25
+RGS n=10 total=142417 events=15241 hits=0 near=0 with a=0 stack=1 cache=0 maxweight/n=0.5
+RGS n=11 total=820987 events=88256 hits=0 near=0 with a=0 stack=1 cache=0 maxweight/n=0.5
+Kos family n=17 stack=1 cache=0 hits=0 near=0 with a=0
+Kos family n=41 stack=1 cache=1 hits=1 near=0 with a=0
+Kos family n=97 stack=1 cache=2 hits=4 near=0 with a=0
+Kos family n=225 stack=1 cache=3 hits=10 near=0 with a=0
+Kos family n=513 stack=1 cache=4 hits=20 near=0 with a=0
+Kos family n=1153 stack=1 cache=5 hits=35 near=0 with a=0
+Kos family n=2561 stack=1 cache=6 hits=56 near=1 with a=1
+PASS count=845994 events=121682 hits=914 near=10002 near with a=717 stack=3 cache=6 maxweight/n=1.20109
