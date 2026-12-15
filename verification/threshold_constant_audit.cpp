@@ -120,9 +120,10 @@ int main(){
     // local period reaches d need not have local period exactly d.
     {
         W example={'a','a','b','b','a','b','b','a','b','a','a','a'};
-        if(per(example)!=10 || local(example,6)!=1 || local(example,7)!=10)
+        const int p=per(example);
+        if(p!=10 || local(example,6)!=1 || local(example,7)!=10)
             fail("threshold-doubling regression",example,6,local(example,6),10);
-        int k=0;for(int s=1;s<=10;++s)k=std::max(k,z(example,s));
+        int k=0;for(int s=1;s<p;++s)k=std::max(k,z(example,s));
         if(k!=2)fail("threshold-doubling k regression",example,k,2);
         if(extend(example,4,3)!=6 || cyclic_f(example,6,3)!=1)
             fail("threshold-doubling endpoint regression",example,4,3);
