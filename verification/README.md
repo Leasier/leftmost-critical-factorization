@@ -47,3 +47,32 @@ The constant-space checker includes a regression for the word
 `mu(6)=1`, `mu(7)=10`. It guards against incorrectly asserting
 that the threshold cut must have local period exactly equal to the
 source event's weight.
+
+## Lean proof of the leftmost-cut characterization
+
+[`lean/Leftmost.lean`](lean/Leftmost.lean) formalizes the leftmost-cut
+characterization in the [preliminaries](../paper/main.tex) (`lem:leftmost`,
+Kosolobov's Lemma 4). From the repository root, run
+
+```sh
+cd verification/lean
+lean -DwarningAsError=true Leftmost.lean
+```
+
+The local `lean-toolchain` selects Lean 4.37.0 with elan. The file uses
+only Lean's prelude. Its three `#print axioms` commands should each report
+`[propext, Classical.choice, Quot.sound]`.
+
+- `Leftmost.exists_early_critical` proves that some critical cut lies below
+  the minimum period `p`. The proof uses two opposite maximal suffixes and
+  an auxiliary ordering of the letters occurring in the word.
+- `Leftmost.leftmost_characterization` proves `k < c_* < p` for `p > 1`,
+  where `k` is the longest prefix repeated at a shift `0 < s < p`. Every cut
+  strictly between `k` and `c_*` has an internal minimum local period.
+  Thus `c_*` is the first cut after `k` with an external minimum local period.
+- `Leftmost.leftmost` proves existence for every nonempty word over an
+  arbitrary alphabet and includes the `p = 1` case, where `c_* = 0`.
+
+This justifies the scan's starting position. Thresholds, packed records,
+the C++ programs, and the algorithm's time and space bounds remain outside
+the scope of this proof.

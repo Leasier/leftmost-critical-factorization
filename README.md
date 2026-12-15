@@ -10,6 +10,7 @@ This repository contains a standalone research manuscript and definition-level c
 - `verification/threshold_audit.cpp` — checker for the threshold-certificate scan.
 - `verification/threshold_constant_audit.cpp` — checker for the locally encoded pending/target records and quantized jumps. It includes `threshold_audit.cpp` with its test driver disabled.
 - `verification/*-results.txt` — output from the actual reruns recorded for this repository.
+- [`verification/lean/Leftmost.lean`](verification/lean/Leftmost.lean) — Lean 4 proof of the leftmost-cut characterization. See the [verification instructions](verification/README.md#lean-proof-of-the-leftmost-cut-characterization).
 - `verification/README.md` — scope and limitations of the checkers.
 
 ## Build the paper
