@@ -9,3 +9,4 @@
 *.blg
 verification/threshold_audit
 verification/threshold_constant_audit
+verification/lemma_audit

@@ -1,0 +1,21 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checkers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the checkers, compare with the recorded outputs
+        working-directory: verification
+        run: |
+          set -eu
+          g++ -std=c++20 -O2 threshold_audit.cpp -o threshold_audit
+          g++ -std=c++20 -O2 threshold_constant_audit.cpp -o threshold_constant_audit
+          g++ -std=c++20 -O2 lemma_audit.cpp -o lemma_audit
+          ./threshold_audit | diff - threshold-audit-results.txt
+          ./threshold_constant_audit | diff - threshold-constant-audit-results.txt
+          ./lemma_audit | diff - lemma-audit-results.txt

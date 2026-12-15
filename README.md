@@ -9,6 +9,7 @@ This repository contains a standalone research manuscript and definition-level c
 - `paper/build.sh` — reproducible PDF build using `pdflatex`.
 - `verification/threshold_audit.cpp` — checker for the threshold-certificate scan.
 - `verification/threshold_constant_audit.cpp` — checker for the locally encoded pending/target records and quantized jumps. It includes `threshold_audit.cpp` with its test driver disabled.
+- `verification/lemma_audit.cpp` — independent statement-level checker: each lemma is tested at every cut that satisfies its hypotheses, not only along one scan. It also runs the appendix procedures for `p`, `k`, and local periods against the definitions.
 - `verification/*-results.txt` — output from the actual reruns recorded for this repository.
 - [`verification/lean/Leftmost.lean`](verification/lean/Leftmost.lean) — Lean 4 proof of the leftmost-cut characterization. See the [verification instructions](verification/README.md#lean-proof-of-the-leftmost-cut-characterization).
 - `verification/README.md` — scope and limitations of the checkers.
@@ -35,9 +36,14 @@ g++ -std=c++20 -O2 threshold_audit.cpp -o threshold_audit
 
 g++ -std=c++20 -O2 threshold_constant_audit.cpp -o threshold_constant_audit
 ./threshold_constant_audit
+
+g++ -std=c++20 -O2 lemma_audit.cpp -o lemma_audit
+./lemma_audit
 ```
 
 The recorded runs cover 845,994 inputs for the threshold checker and 847,005 inputs for the constant-space metadata checker. In the 847,005-input run, restricted-growth patterns (820,987) and random/perturbed-periodic words (6,000) use quantization constant `K0=16`; the nine recursive-family words are each checked with both `K0=16` and the theoretical `K0=1024` (18 runs); and the 20,000 constructed near-doubling AAB cases use `K0=8`. The coarser constants deliberately trigger more partial jumps and test correctness/representation, not the theoretical amortized bound for `K0=1024`. The 845,994-input threshold checker does not use the packed quantized-target mechanism.
+
+The recorded run of the lemma checker covers 266,934 words (all equality patterns of length at most 10, all binary words of length at most 16, the recursive family, and 60,000 structured words) and 270,696 `AAB` templates. See `verification/README.md` for what it does and does not check.
 
 ## Important scope note
 
