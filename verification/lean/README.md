@@ -1,6 +1,14 @@
 # A verified leftmost critical cut
 
-[`Leftmost.main_result`](Main.lean) is the entry point. For any nonempty
+[`Leftmost.word_ram_result`](RAMFinal.lean) proves the manuscript's
+algorithmic bound on an explicit register machine. One fixed program
+works for every nonempty word over an arbitrary alphabet. It can
+compare two symbols at valid indices. The result gives linear time,
+constant extra words, the minimum period and the least critical cut.
+The [machine proof](Machine.md) describes the instruction set, compiled
+program and costs, including the halt instruction and all writable cells.
+
+[`Leftmost.main_result`](Main.lean) is the source theorem. For any nonempty
 word `w` of length `n` over a type with decidable equality, it proves that
 `PrimitiveOps.period` computes the least global period `p` and
 `TimedScan.solve` returns the least cut whose least local period is `p`.
@@ -19,12 +27,19 @@ individual checks. The prelude is sufficient. No Lake packages are needed.
 
 ## Which function to use
 
+- [`RAM.Solver.executable`](RAMFinal.lean) is the compiled program returning
+  `[period, cut]`. [`RAMRegression.lean`](RAMRegression.lean) shows how to
+  run its eight-word instruction records on [`BitVec` cells](RAMVMSafetyBitStep.lean).
+  `oracle_word_ram` needs only an equality test on valid input indices.
+
 - [`findCut?`](ReadOnly.lean) accepts an array. It returns `none` on an
   empty array and `some c` for the zero-based answer on a nonempty array.
   For example, `findCut? #[0, 0, 1, 0, 1, 1] = some 2`. Cut 4 is also
   critical. [`findCut_spec`](Main.lean) gives the correctness and resource
   statements directly for a nonempty array. [`findCut_correct`](ReadOnly.lean)
   permits a different alphabet if the equality pattern is preserved.
+  [`findCut_word_ram`](RAMFinal.lean) relates the array result to a
+  compiled program with a single output.
 - [`TimedScan.solve w n`](Solve.lean) takes a read-only index function
   `w : Nat → α` and a length. It returns both `value` and `work`. This
   is the evaluator covered by the resource proofs.
@@ -50,6 +65,7 @@ individual checks. The prelude is sufficient. No Lake packages are needed.
 | Section 7 | [Transition](Transition.lean), [PackedScan](PackedScan.lean), [Provenance](Provenance.lean) | All pending thresholds survive intervening jumps. Records have actual historical sources. The loop terminates at the first critical cut. |
 | Section 8 | [Trace](Trace.lean), [Amortized](Amortized.lean), [Resources](Resources.lean) | Reuse on the actual execution, event-weight sum at most `64*p` and total grid changes |
 | Section 9 | [Workspace](Workspace.lean), [ScanBuffers](ScanBuffers.lean), [PrimitiveSpace](PrimitiveSpace.lean), [QuerySpace](QuerySpace.lean) | Live numeric fields, nested calls, bounded candidate lists, in-range reads and refresh accumulators |
+| Word-RAM model and main theorem | [RAMFinal](RAMFinal.lean), [RAMVMCompiler](RAMVMCompiler.lean), [RAMVMSafetyBits](RAMVMSafetyBits.lean) | Uniform finite code, instruction counts, fixed-width words, in-bounds memory accesses and total storage |
 | Appendix A | [GSParse](GSParse.lean), [GSScan](GSScan.lean), [Probe](Probe.lean), [PeriodSearch](PeriodSearch.lean), [TwoStreamFold](TwoStreamFold.lean) | Equality-only streaming matcher, increasing distance reports and minimum period |
 | Appendices B–C | [BlockMax](BlockMax.lean), [Longest](Longest.lean), [LocalSearch](LocalSearch.lean), [StandaloneLocal](StandaloneLocal.lean) | Capped block maximum, longest repeated prefix and local-period queries with and without preprocessing |
 
@@ -74,7 +90,7 @@ reproducible regression.
   bands starting at `floor(a/1024)` give at most ten large events. This
   yields an explicit linear bound without building a threshold chain.
 
-## Resource model
+## Source work and live data
 
 `Timed.work` counts normalized word-RAM work. Loop iterations, comparisons,
 and bounded record operations carry constant charges. Some searches charge
@@ -107,7 +123,9 @@ tags and temporary fields are separate. The unbounded loops defined here
 use tail calls. The list traversal in [`collect`](CandidateWork.lean) has
 depth at most 56 for anchors and two for offsets.
 
-These are source-level bounds with tail-call reuse and fixed nesting.
-The proof does not model compiled instructions, object headers, garbage
-collection or wall-clock performance. The three C++ checkers have their
-own [scope and test limits](../README.md).
+The [register machine](Machine.md) realizes loops as backward jumps and
+allocates fixed regions for nested calls. Its instruction and space
+constants are computed separately from the normalized counts above.
+The formalization excludes the Lean runtime, object headers, garbage
+collection and wall-clock performance. The three C++ checkers have
+their own [scope and test limits](../README.md).
