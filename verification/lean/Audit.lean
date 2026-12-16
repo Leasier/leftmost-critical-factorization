@@ -5,12 +5,13 @@ import Examples
 import PrimitiveExamples
 import StandaloneLocal
 import TwoStreamFold
+import RAMFinal
 
 /-!
-# Public theorems by module
+# Public theorems and machine entry points by module
 
 Run `python3 check.py --independent` to replay the modules and check the
-exported proofs with Lean and Nanoda. Add new public theorems under the
+exported proofs with Lean and Nanoda. Add new public declarations under the
 corresponding module below.
 -/
 
@@ -566,3 +567,353 @@ corresponding module below.
 #print axioms Leftmost.PrimitiveExamples.threshold
 #print axioms Leftmost.PrimitiveExamples.displaced
 #print axioms Leftmost.PrimitiveExamples.stripped_pattern
+
+-- RAM modules
+
+-- RAMModel.lean
+#print axioms Leftmost.RAM.Fits.mono
+#print axioms Leftmost.RAM.Bound.mono
+#print axioms Leftmost.RAM.Bound.tail
+#print axioms Leftmost.RAM.Eval.bounds
+#print axioms Leftmost.RAM.Eval.mono
+
+-- RAMTools.lean
+#print axioms Leftmost.RAM.Fits.down
+#print axioms Leftmost.RAM.Fits.lit
+#print axioms Leftmost.RAM.Fits.add
+#print axioms Leftmost.RAM.Fits.mul
+#print axioms Leftmost.RAM.Bound.append
+#print axioms Leftmost.RAM.Bound.one
+#print axioms Leftmost.RAM.Bound.cons
+#print axioms Leftmost.RAM.Bound.nil
+#print axioms Leftmost.RAM.Bound.take
+#print axioms Leftmost.RAM.Bound.drop
+#print axioms Leftmost.RAM.Bound.head
+#print axioms Leftmost.RAM.Shape.bound
+
+-- RAMScale.lean
+#print axioms Leftmost.RAM.Fits.size
+
+-- RAMLookup.lean
+#print axioms Leftmost.RAM.optionalPair_length
+#print axioms Leftmost.RAM.optionalRank_length
+
+-- RAMSource.lean
+#print axioms Leftmost.RAM.Search.law
+#print axioms Leftmost.RAM.Search.scale_le_size
+
+-- RAMTransition.lean
+#print axioms Leftmost.RAM.Fits.table
+#print axioms Leftmost.RAM.Move.Valid.room
+#print axioms Leftmost.RAM.Move.Valid.weight
+#print axioms Leftmost.RAM.Move.Valid.bits
+#print axioms Leftmost.RAM.Move.Valid.ends
+#print axioms Leftmost.RAM.Move.Valid.refresh
+#print axioms Leftmost.RAM.Move.cost_left
+#print axioms Leftmost.RAM.Move.cost_size
+#print axioms Leftmost.RAM.Move.cost_grid
+#print axioms Leftmost.RAM.Move.cost_weight
+
+-- RAMScan.lean
+#print axioms Leftmost.RAM.Scan.Valid.cut
+#print axioms Leftmost.RAM.Scan.Valid.transition
+#print axioms Leftmost.RAM.Scan.Valid.stop
+#print axioms Leftmost.RAM.Scan.Valid.more
+#print axioms Leftmost.RAM.Scan.law
+#print axioms Leftmost.RAM.Scan.Valid.budget
+#print axioms Leftmost.RAM.Scan.Valid.local_work
+
+-- RAMGSLoops.lean
+#print axioms Leftmost.RAM.GSImpl.ValidFrame.bound
+#print axioms Leftmost.RAM.GSImpl.Cmp.work
+#print axioms Leftmost.RAM.GSImpl.Cmp.law
+#print axioms Leftmost.RAM.GSImpl.Root.work
+#print axioms Leftmost.RAM.GSImpl.Root.law
+
+-- RAMGSStream.lean
+#print axioms Leftmost.RAM.GSImpl.Prep.work
+#print axioms Leftmost.RAM.GSImpl.Prep.law
+#print axioms Leftmost.RAM.GSImpl.Scan.work
+#print axioms Leftmost.RAM.GSImpl.Scan.law
+
+-- RAMGSSearch.lean
+#print axioms Leftmost.RAM.GSImpl.Root.test_ready
+
+-- RAMGSParse.lean
+#print axioms Leftmost.RAM.GSImpl.Prep.live
+#print axioms Leftmost.RAM.GSImpl.Prep.first_le
+#print axioms Leftmost.RAM.GSImpl.Prep.second_ready
+#print axioms Leftmost.RAM.GSImpl.Prep.second_le
+
+-- RAMGSScan.lean
+#print axioms Leftmost.RAM.GSImpl.Scan.live
+#print axioms Leftmost.RAM.GSImpl.Scan.right_le
+#print axioms Leftmost.RAM.GSImpl.Scan.left_le
+
+-- RAMGS.lean
+#print axioms Leftmost.RAM.GSImpl.covers
+#print axioms Leftmost.RAM.probe_impl
+
+-- RAMQueryCost.lean
+#print axioms Leftmost.RAM.period_next
+#print axioms Leftmost.RAM.prefix_next
+#print axioms Leftmost.RAM.local_next
+
+-- RAMQueryLaws.lean
+#print axioms Leftmost.RAM.Query.Border.law
+#print axioms Leftmost.RAM.Query.Prefix.law
+#print axioms Leftmost.RAM.Query.LocalSearch.law
+
+-- RAMQuerySeekLaw.lean
+#print axioms Leftmost.RAM.Seek.law
+
+-- RAMQuerySummary.lean
+#print axioms Leftmost.RAM.Query.summary_length
+
+-- RAMQueryPeriod.lean
+#print axioms Leftmost.RAM.period_impl
+
+-- RAMQueryLongest.lean
+#print axioms Leftmost.RAM.longest_impl
+
+-- RAMQueryLocal.lean
+#print axioms Leftmost.RAM.localPeriod_impl
+
+-- RAMCandidateLookup.lean
+#print axioms Leftmost.RAM.readPair_impl
+#print axioms Leftmost.RAM.rankCall_impl
+
+-- RAMCandidateGrid.lean
+#print axioms Leftmost.RAM.Candidate.Grid.complete_grid
+#print axioms Leftmost.RAM.Candidate.Grid.cap_eq
+#print axioms Leftmost.RAM.Candidate.Grid.pairs_length
+#print axioms Leftmost.RAM.Candidate.Grid.cells_data
+
+-- RAMCandidate.lean
+#print axioms Leftmost.RAM.cells_impl
+
+-- RAMPackGrid.lean
+#print axioms Leftmost.RAM.Grid.law
+#print axioms Leftmost.RAM.grid_impl
+
+-- RAMPack.lean
+#print axioms Leftmost.RAM.Pass.high
+#print axioms Leftmost.RAM.Pass.grow
+#print axioms Leftmost.RAM.Pass.law
+#print axioms Leftmost.RAM.refresh_impl
+
+-- RAMSolve.lean
+#print axioms Leftmost.RAM.scan_impl
+#print axioms Leftmost.RAM.Solver.valid
+#print axioms Leftmost.RAM.Solver.impl
+#print axioms Leftmost.RAM.Solver.cut_impl
+
+-- RAMMachine.lean
+#print axioms Leftmost.RAM.Machine.word_fast
+#print axioms Leftmost.RAM.Machine.Trace.trans
+#print axioms Leftmost.RAM.Machine.Runs.trans
+#print axioms Leftmost.RAM.Machine.Runs.mono
+#print axioms Leftmost.RAM.Machine.Runs.pre
+#print axioms Leftmost.RAM.Machine.Runs.one
+
+-- RAMMachineMoves.lean
+#print axioms Leftmost.RAM.Machine.idx_lt
+#print axioms Leftmost.RAM.Machine.alu_eq
+#print axioms Leftmost.RAM.Machine.empty_bound
+#print axioms Leftmost.RAM.Machine.safe_start
+#print axioms Leftmost.RAM.Machine.safe_finish
+#print axioms Leftmost.RAM.Machine.copy_moves
+#print axioms Leftmost.RAM.Machine.join_moves
+#print axioms Leftmost.RAM.Machine.prim_moves
+
+-- RAMMachineSim.lean
+#print axioms Leftmost.RAM.Machine.Inside.here
+#print axioms Leftmost.RAM.Machine.Inside.child
+#print axioms Leftmost.RAM.Machine.Stack.push
+#print axioms Leftmost.RAM.Machine.Stack.call
+#print axioms Leftmost.RAM.Machine.simulate
+
+-- RAMMachineBounds.lean
+#print axioms Leftmost.RAM.Machine.Trace.run_eq
+#print axioms Leftmost.RAM.Machine.Trace.all
+#print axioms Leftmost.RAM.Machine.labels_length
+#print axioms Leftmost.RAM.Machine.Safe.live_le
+#print axioms Leftmost.RAM.Machine.static_fits
+#print axioms Leftmost.RAM.Machine.Safe.stored
+#print axioms Leftmost.RAM.Machine.Halts.mono
+#print axioms Leftmost.RAM.Machine.Halts.unique
+#print axioms Leftmost.RAM.Machine.execute
+#print axioms Leftmost.RAM.Machine.compile
+
+-- RAMMachineBridge.lean
+#print axioms Leftmost.RAM.Can.machine
+#print axioms Leftmost.RAM.Impl.machine
+#print axioms Leftmost.RAM.Tape.ofWord_eq
+#print axioms Leftmost.RAM.letterEq_agree
+
+-- RAMResult.lean
+#print axioms Leftmost.RAM.Solver.program
+#print axioms Leftmost.RAM.Solver.cutProgram
+#print axioms Leftmost.RAM.Solver.machine
+#print axioms Leftmost.RAM.Solver.output
+#print axioms Leftmost.run_program
+#print axioms Leftmost.machine_result
+#print axioms Leftmost.findCut_machine
+
+-- RAMVM.lean
+#print axioms Leftmost.RAM.VM.read_write
+#print axioms Leftmost.RAM.VM.read_other
+#print axioms Leftmost.RAM.VM.Instr.exec
+#print axioms Leftmost.RAM.VM.At.left
+#print axioms Leftmost.RAM.VM.At.right
+#print axioms Leftmost.RAM.VM.At.head
+#print axioms Leftmost.RAM.VM.At.tail
+#print axioms Leftmost.RAM.VM.Path.run_eq
+#print axioms Leftmost.RAM.VM.Path.trans
+#print axioms Leftmost.RAM.VM.Runs.refl
+#print axioms Leftmost.RAM.VM.Runs.mono
+#print axioms Leftmost.RAM.VM.Runs.one
+#print axioms Leftmost.RAM.VM.Runs.trans
+#print axioms Leftmost.RAM.VM.Keeps.trans
+#print axioms Leftmost.RAM.VM.Keeps.mono
+#print axioms Leftmost.RAM.VM.Tuple.keep
+
+-- RAMVMBin.lean
+#print axioms Leftmost.RAM.VM.operands_run
+#print axioms Leftmost.RAM.VM.single
+#print axioms Leftmost.RAM.VM.binary_run
+
+-- RAMVMCopyLoop.lean
+#print axioms Leftmost.RAM.VM.Forward.mov
+#print axioms Leftmost.RAM.VM.Forward.add
+#print axioms Leftmost.RAM.VM.Forward.sub
+#print axioms Leftmost.RAM.VM.Forward.run_copy
+
+-- RAMVMCopy.lean
+#print axioms Leftmost.RAM.VM.clone_run
+#print axioms Leftmost.RAM.VM.join_run
+#print axioms Leftmost.RAM.VM.drop_run
+
+-- RAMVMCode.lean
+#print axioms Leftmost.RAM.VM.emit
+#print axioms Leftmost.RAM.VM.regions_pos
+#print axioms Leftmost.RAM.VM.room
+#print axioms Leftmost.RAM.VM.Block.mono
+#print axioms Leftmost.RAM.VM.Block.seq
+#print axioms Leftmost.RAM.VM.clear
+#print axioms Leftmost.RAM.VM.prim_run
+
+-- RAMVMControl.lean
+#print axioms Leftmost.RAM.VM.pair_run
+#print axioms Leftmost.RAM.VM.select_run
+#print axioms Leftmost.RAM.VM.branch_run
+#print axioms Leftmost.RAM.VM.stop_run
+#print axioms Leftmost.RAM.VM.more_run
+
+-- RAMVMCompiler.lean
+#print axioms Leftmost.RAM.VM.simulate
+#print axioms Leftmost.RAM.VM.placed
+#print axioms Leftmost.RAM.VM.stop
+#print axioms Leftmost.RAM.VM.initial_tuple
+
+-- RAMVMSafetyROM.lean
+#print axioms Leftmost.RAM.VM.Arg.roundtrip
+#print axioms Leftmost.RAM.VM.Dest.roundtrip
+#print axioms Leftmost.RAM.VM.parseBin_eq
+#print axioms Leftmost.RAM.VM.decode_encode
+#print axioms Leftmost.RAM.VM.image_size
+#print axioms Leftmost.RAM.VM.fetch_image
+#print axioms Leftmost.RAM.VM.limit_le
+#print axioms Leftmost.RAM.VM.Instr.fields
+#print axioms Leftmost.RAM.VM.multiplier_ge
+#print axioms Leftmost.RAM.VM.fits_static
+#print axioms Leftmost.RAM.VM.fits_d
+
+-- RAMVMSafetyFile.lean
+#print axioms Leftmost.RAM.VM.fits_below
+#print axioms Leftmost.RAM.VM.fits_zero
+#print axioms Leftmost.RAM.VM.image_fits
+#print axioms Leftmost.RAM.VM.ImageFits.low
+#print axioms Leftmost.RAM.VM.ImageFits.high
+#print axioms Leftmost.RAM.VM.ImageFits.code
+#print axioms Leftmost.RAM.VM.ImageFits.fields
+#print axioms Leftmost.RAM.VM.ImageFits.image
+#print axioms Leftmost.RAM.VM.FileFits.read
+#print axioms Leftmost.RAM.VM.FileFits.get
+#print axioms Leftmost.RAM.VM.FileFits.write
+#print axioms Leftmost.RAM.VM.FileFits.put
+#print axioms Leftmost.RAM.VM.Instr.effects
+#print axioms Leftmost.RAM.VM.Instr.operands
+#print axioms Leftmost.RAM.VM.FileFits.value
+#print axioms Leftmost.RAM.VM.FileFits.after
+#print axioms Leftmost.RAM.VM.ImageFits.nextPC
+#print axioms Leftmost.RAM.VM.FileFits.step
+
+-- RAMVMSafetyAccess.lean
+#print axioms Leftmost.RAM.VM.read_outside
+#print axioms Leftmost.RAM.VM.write_outside
+#print axioms Leftmost.RAM.VM.Instr.read_count
+#print axioms Leftmost.RAM.VM.Instr.read_local
+#print axioms Leftmost.RAM.VM.Instr.write_local
+#print axioms Leftmost.RAM.VM.Instr.letter_bounds
+#print axioms Leftmost.RAM.VM.Instr.letter_local
+#print axioms Leftmost.RAM.VM.FileFits.source
+#print axioms Leftmost.RAM.VM.FileFits.reads
+#print axioms Leftmost.RAM.VM.FileFits.target
+
+-- RAMVMSafetyStore.lean
+#print axioms Leftmost.RAM.VM.layout_length
+#print axioms Leftmost.RAM.VM.FileFits.registers
+#print axioms Leftmost.RAM.VM.FileFits.temps
+#print axioms Leftmost.RAM.VM.FileFits.layout
+#print axioms Leftmost.RAM.VM.FileFits.stored
+
+-- RAMVMSafety.lean
+#print axioms Leftmost.RAM.VM.encodedStep_eq
+#print axioms Leftmost.RAM.VM.encodedRun_eq
+#print axioms Leftmost.RAM.VM.halts
+#print axioms Leftmost.RAM.VM.Halts.mono
+#print axioms Leftmost.RAM.VM.Tuple.unique
+#print axioms Leftmost.RAM.VM.Halts.unique
+#print axioms Leftmost.RAM.VM.Halts.encoded
+
+-- RAMVMSize.lean
+#print axioms Leftmost.RAM.VM.emit_length
+#print axioms Leftmost.RAM.VM.regions_le
+#print axioms Leftmost.RAM.VM.cells_le
+#print axioms Leftmost.RAM.VM.emit_addresses
+
+-- RAMVMRun.lean
+#print axioms Leftmost.RAM.VM.compile
+#print axioms Leftmost.RAM.VM.initial_fits
+#print axioms Leftmost.RAM.VM.from_tuple
+#print axioms Leftmost.RAM.VM.execute
+#print axioms Leftmost.RAM.Can.word_ram
+
+-- RAMVMSafetyALU.lean
+#print axioms Leftmost.RAM.VM.Bits.unpack
+#print axioms Leftmost.RAM.VM.Bits.satSub_eq
+#print axioms Leftmost.RAM.VM.Bits.index_eq
+#print axioms Leftmost.RAM.VM.Bits.alu_eq
+
+-- RAMVMSafetyBitStep.lean
+#print axioms Leftmost.RAM.VM.Bits.step
+#print axioms Leftmost.RAM.VM.Bits.get_pack
+#print axioms Leftmost.RAM.VM.Bits.write_pack
+#print axioms Leftmost.RAM.VM.Bits.put_pack
+#print axioms Leftmost.RAM.VM.Bits.exec_eq
+#print axioms Leftmost.RAM.VM.Bits.step_eq
+
+-- RAMVMSafetyBits.lean
+#print axioms Leftmost.RAM.VM.Bits.run_eq
+#print axioms Leftmost.RAM.VM.Bits.read_pack
+#print axioms Leftmost.RAM.VM.Halts.bits
+
+-- RAMFinal.lean
+#print axioms Leftmost.RAM.Solver.executable
+#print axioms Leftmost.RAM.Solver.cutExecutable
+#print axioms Leftmost.RAM.Solver.compiled
+#print axioms Leftmost.run_word_ram
+#print axioms Leftmost.oracle_word_ram
+#print axioms Leftmost.word_ram_result
+#print axioms Leftmost.findCut_word_ram

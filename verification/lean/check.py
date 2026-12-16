@@ -27,6 +27,7 @@ def build_order():
         order.append(name)
 
     visit("Regression")
+    visit("RAMRegression")
     visit("Audit")  # The final module prints the proof dependency reports.
     missing = {p.stem for p in ROOT.glob("*.lean")} - seen
     if missing:
@@ -39,7 +40,7 @@ def main():
     parser.add_argument("--independent", action="store_true",
                         help="also check the exported proof closure with Nanoda")
     parser.add_argument("--stress", action="store_true",
-                        help="also run exhaustive tests and two partial jumps at K0=1024")
+                        help="also run exhaustive tests, two partial jumps and machine regressions")
     args = parser.parse_args()
     modules = build_order()
     src = (ROOT / "Audit.lean").read_text(encoding="utf-8")
@@ -103,6 +104,7 @@ def main():
             run("nanoda_bin", str(config))
         if args.stress:
             run("lean", "-DwarningAsError=true", "--run", "Regression.lean")
+            run("lean", "-DwarningAsError=true", "--run", "RAMRegression.lean")
         print(f"OK: {len(modules)} modules and {len(names)} proof entry points.")
 
 
