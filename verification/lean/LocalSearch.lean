@@ -85,7 +85,7 @@ private def AtScale (w : Nat → α) (n c L H d : Nat) : Prop :=
 variable [DecidableEq α]
 
 /-- General first successful probe on a closed interval, possibly empty. -/
-private def first (f : Nat → Bool) (L H n : Nat) : Nat :=
+def first (f : Nat → Bool) (L H n : Nat) : Nat :=
   let v := seek (fun i => f i = true) L (H + 1 - L)
   if v ≤ H then v else n + 1
 
@@ -106,7 +106,7 @@ private theorem first_spec (f : Nat → Bool) (P : Nat → Prop)
     have := prev _ hl hr hit
     omega
 
-private def internalQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
+def internalQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
   let u := min H (min c (n - c))
   let s := twoStream w c c L u
   ⟨first s.value L u n, s.work + (u + 1 - L)⟩
@@ -127,7 +127,7 @@ private theorem internal_spec (hl : 0 < L) (h2 : H < 2 * L) :
   · rintro d ⟨⟨a, b, m⟩, _, _⟩
     exact h.2 d ⟨a, by omega, m⟩
 
-private def leftQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
+def leftQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
   let a := max L (c + 1)
   let b := min H (n - c)
   if a ≤ b then
@@ -157,7 +157,7 @@ private theorem left_spec :
     rintro d ⟨⟨_, _, _⟩, _, _⟩
     omega
 
-private def rightQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
+def rightQuery (w : Nat → α) (n c L H : Nat) : Timed Nat :=
   let a := max L (n - c + 1)
   let b := min H c
   if a ≤ b then
@@ -189,7 +189,7 @@ private theorem right_spec (hc : c ≤ n) :
     rintro d ⟨⟨_, _, _⟩, _, _⟩
     omega
 
-private def bothQuery (n c p L H : Nat) :=
+def bothQuery (n c p L H : Nat) :=
   if L ≤ p ∧ p ≤ H ∧ c < p ∧ n < c + p then p else n + 1
 
 omit [DecidableEq α] in

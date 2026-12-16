@@ -214,18 +214,18 @@ theorem target_delta_le {G i L : Nat} (hL : 0 < L) (h : G < i + 6*L) :
 
 /-! ## Exact 9 + 21 bit layout -/
 
-private def pendingBits : Option Pending → Nat
+def pendingBits : Option Pending → Nat
   | none => 0
   | some p => (p.rank + 1) + 128 * p.residue
 
-private def targetBits : Option Target → Nat
+def targetBits : Option Target → Nat
   | none => 0
   | some t => (t.rank + 1) + 128 * (t.delta + 8 * t.units)
 
-private def getPending (v : Nat) : Option Pending :=
+def getPending (v : Nat) : Option Pending :=
   if v%128 = 0 then none else some ⟨v%128-1, v/128⟩
 
-private def getTarget (v : Nat) : Option Target :=
+def getTarget (v : Nat) : Option Target :=
   if v%128 = 0 then none else some ⟨v%128-1, (v/128)%8, v/1024⟩
 
 def Slot.encode (s : Slot) : Nat := pendingBits s.pending + 512 * targetBits s.saved

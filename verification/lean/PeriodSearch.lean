@@ -67,7 +67,7 @@ theorem twoStream_work (w : Nat → α) (e b : Nat) (h2 : H < 2 * L) :
 def MaxIn (P : Nat → Prop) (L H z : Nat) : Prop :=
   (z = 0 ∨ (L ≤ z ∧ z ≤ H ∧ P z)) ∧ ∀ d, L ≤ d → d ≤ H → P d → d ≤ z
 
-private def largest (f : Nat → Bool) (L H : Nat) : Nat :=
+def largest (f : Nat → Bool) (L H : Nat) : Nat :=
   let m := H + 1 - L
   let j := seek (fun i => f (H - i) = true) 0 m
   if j < m then H - j else 0

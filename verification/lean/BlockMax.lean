@@ -145,7 +145,7 @@ private theorem extensions (hL : L ≤ n) (hh : L ≤ H) (hw : b ≤ a + L)
     · exact ep _ (by omega) ir
 
 /-- The sole direct comparison in the multiple-hit branch is at `E - A`. -/
-private def finish (w : Nat → α) (n H x A E : Nat) (s : Summary) : Timed Nat :=
+def finish (w : Nat → α) (n H x A E : Nat) (s : Summary) : Timed Nat :=
   let base := min A (E - x)
   if A < H ∧ contains s (E - A) = true then
     let hit := direct w n (E - A) H
@@ -207,7 +207,7 @@ private theorem finish_spec (hL : L ≤ n) (hw : b ≤ a + L)
     have e := past t k ha hb hl hh m more
     exact miss ⟨e.1, e.2.1⟩
 
-private def process (w : Nat → α) (n L H : Nat) : Summary → Timed Nat
+def process (w : Nat → α) (n L H : Nat) : Summary → Timed Nat
   | .empty => ⟨0, 1⟩
   | .single x =>
     let hit := direct w n x H
