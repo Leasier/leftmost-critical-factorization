@@ -11,6 +11,7 @@ This repository contains a standalone research manuscript and definition-level c
 - `verification/threshold_constant_audit.cpp` — checker for the locally encoded pending/target records and quantized jumps. It includes `threshold_audit.cpp` with its test driver disabled.
 - `verification/lemma_audit.cpp` — independent statement-level checker: each lemma is tested at every cut that satisfies its hypotheses, not only along one scan. It also runs the appendix procedures for `p`, `k`, and local periods against the definitions.
 - `verification/*-results.txt` — output from the actual reruns recorded for this repository.
+- [`verification/lean/`](verification/lean/) — an executable Lean 4 solver and a [finite-word machine proof](verification/lean/RAMFinal.lean) of the least critical cut, linear time and constant extra words. See the [proof map](verification/lean/README.md) and [verification instructions](verification/README.md#lean-proofs).
 - `verification/README.md` — scope and limitations of the checkers.
 
 ## Build the paper
@@ -47,6 +48,8 @@ The recorded run of the lemma checker covers 266,934 words (all equality pattern
 ## Important scope note
 
 The C++ programs are **checkers, not implementations of the asymptotically optimal algorithm**. They use slow direct oracles for global periods, local periods, cyclic threshold distances, and candidate enumeration. The second checker does exercise packed pending/target fields and checks reconstruction, non-overtaking, target soundness, and final answers. Its auxiliary vectors and direct oracles are test instrumentation. The `O(n)` time and `O(1)` extra-word bounds are established by the mathematical construction and cited matching primitive in the manuscript, not by the runtime of these checkers.
+
+The [Lean development](verification/lean/) includes its own equality-only streaming matcher. It compiles the algorithm to a [word RAM](verification/lean/Machine.md) with a fixed read-only program. The proof counts instructions through halt and bounds all writable storage at every step. The C++ programs, Lean compiler and runtime are outside the formalization.
 
 The manuscript is a research manuscript and has not undergone independent peer review. No claim of literature priority is made.
 

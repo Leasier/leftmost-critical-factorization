@@ -58,4 +58,46 @@ The exhaustive suites of the two threshold checkers stop at length 11, where no 
 
 `./lemma_audit P B S` changes the pattern length, the binary length, and the number of structured words; the defaults are `10 16 60000` and take a few seconds. A run with `11 21 1500000` (4,416,096 words, 201,214 near-doubling pairs) also passed every check; its output is not recorded here.
 
-The same limits apply as above: these are finite tests of the lemma statements. They do not test the amortized time bound, and no program in this directory implements the linear-time algorithm.
+These finite C++ tests cover the lemma statements. The proof of the
+amortized bound for the executable scan is in the Lean development below.
+
+## Lean proofs
+
+[`Leftmost.word_ram_result`](lean/RAMFinal.lean) proves that one fixed
+program finds the least global period and the **least** critical cut of
+every nonempty read-only word, using only equality tests on pairs of
+input positions. The machine runs in linear time and uses a constant
+number of extra words. See the [machine model](lean/Machine.md) for the
+instruction set, bit widths and resource accounting.
+
+[`Leftmost.main_result`](lean/Main.lean) gives the corresponding source
+result, including a normalized work bound and the live data of each
+routine. See the [proof map](lean/README.md) for the mathematical results.
+
+The sources use the prelude of Lean 4.37.0. With Python 3 and the pinned
+toolchain on `PATH` (or selected by elan), run from the repository root.
+
+```sh
+cd verification/lean
+python3 check.py --independent --stress
+```
+
+- `python3 check.py` compiles all modules in a fresh temporary directory
+  with warnings treated as errors, checks the axiom reports for the
+  declarations in [`Audit.lean`](lean/Audit.lean), and replays each module with
+  `leanchecker`.
+- `--independent` also exports the audited proof terms with `leanexport`,
+  replays that export with `leanchecker` and checks it with `nanoda_bin`.
+  The allowlist contains only `propext`, `Classical.choice` and `Quot.sound`.
+- `--stress` runs [`Regression.lean`](lean/Regression.lean) against the
+  definitions on 8,190 binary and 9,840 ternary words. It checks both
+  local-period routines at all 181,956 cuts and two partial jumps at
+  `K0 = 1024` on words of lengths 8,199 and 8,205. The latter illustrates
+  [which quantum bounds the residual](lean/Boundaries.md#quantized-jumps).
+  [`RAMRegression.lean`](lean/RAMRegression.lean) runs the compiled solver
+  on a stack machine and on the finite-word register machine. It also
+  checks 57,330 arithmetic and symbol-comparison cases.
+
+The theorem counts word-RAM instructions with constant-time word arithmetic
+and symbol comparison. It makes no claims about elapsed time or heap
+allocation in Lean or the C++ checkers.
