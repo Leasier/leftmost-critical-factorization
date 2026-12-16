@@ -60,20 +60,26 @@ The exhaustive suites of the two threshold checkers stop at length 11, where no 
 
 The same limits apply as above: these are finite tests of the lemma statements. They do not test the amortized time bound, and no program in this directory implements the linear-time algorithm.
 
-## Lean proof of the leftmost-cut characterization
+## Lean proofs
 
-[`lean/Leftmost.lean`](lean/Leftmost.lean) formalizes the leftmost-cut
-characterization in the [preliminaries](../paper/main.tex) (`lem:leftmost`,
-Kosolobov's Lemma 4). From the repository root, run
+The [Lean sources](lean/) use Lean 4.37.0 and its prelude. With elan and
+Python 3 installed, run the following from the repository root.
 
 ```sh
 cd verification/lean
-lean -DwarningAsError=true Leftmost.lean
+python3 check.py
 ```
 
-The local `lean-toolchain` selects Lean 4.37.0 with elan. The file uses
-only Lean's prelude. Its three `#print axioms` commands should each report
-`[propext, Classical.choice, Quot.sound]`.
+The checker compiles the local imports of [`Audit.lean`](lean/Audit.lean) in
+a fresh directory, treats warnings as errors, checks the axiom reports and
+replays the declarations with `leanchecker`. Pass `--independent` to also
+export the listed proof terms, replay the export, and verify it with Nanoda.
+The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+### Lean proof of the leftmost-cut characterization
+
+[`Leftmost.lean`](lean/Leftmost.lean) can also be checked on its own with
+`lean -DwarningAsError=true Leftmost.lean` in `verification/lean`.
 
 - `Leftmost.exists_early_critical` proves that some critical cut lies below
   the minimum period `p`. The proof uses two opposite maximal suffixes and
@@ -85,6 +91,16 @@ only Lean's prelude. Its three `#print axioms` commands should each report
 - `Leftmost.leftmost` proves existence for every nonempty word over an
   arbitrary alphabet and includes the `p = 1` case, where `c_* = 0`.
 
-This justifies the scan's starting position. Thresholds, packed records,
-the C++ programs, and the algorithm's time and space bounds remain outside
-the scope of this proof.
+### Structural results and amortization
+
+| Manuscript | Lean modules | Result |
+| --- | --- | --- |
+| Section 2 | `Geometry` | Both one-sided unbordered halves, gap, maximum crossing, and containment |
+| Section 3 | `Threshold`, `Terminal` | Extension stops, the first **positive** unbordered rotation exists, the threshold is independent of context, and the next weight at least doubles |
+| Section 4 | `Template`, `NearDoubling` | Phase uniqueness, the `AAB` subclaim, and the exact endpoint, block, and common threshold for reuse |
+| Section 5 | `Occurrences`, `Window`, `Candidates` | Short-window progression and a complete candidate list of at most 112 pairs |
+| Section 8 | `Amortized` | Total event weight at most `64*p` for a trace satisfying the local spacing, doubling, and reuse conditions |
+
+The structural proofs cover arbitrary input lengths. The amortization theorem
+currently takes the trace conditions as hypotheses. These files do not yet
+connect them to an execution of the packed scan or verify the C++ checkers.

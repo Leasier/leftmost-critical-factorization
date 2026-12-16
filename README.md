@@ -11,7 +11,7 @@ This repository contains a standalone research manuscript and definition-level c
 - `verification/threshold_constant_audit.cpp` — checker for the locally encoded pending/target records and quantized jumps. It includes `threshold_audit.cpp` with its test driver disabled.
 - `verification/lemma_audit.cpp` — independent statement-level checker: each lemma is tested at every cut that satisfies its hypotheses, not only along one scan. It also runs the appendix procedures for `p`, `k`, and local periods against the definitions.
 - `verification/*-results.txt` — output from the actual reruns recorded for this repository.
-- [`verification/lean/Leftmost.lean`](verification/lean/Leftmost.lean) — Lean 4 proof of the leftmost-cut characterization. See the [verification instructions](verification/README.md#lean-proof-of-the-leftmost-cut-characterization).
+- [`verification/lean/`](verification/lean/) — Lean 4 proofs for the leftmost cut, threshold geometry, near-doubling, candidates, and amortization. See the [verification instructions and scope](verification/README.md#lean-proofs).
 - `verification/README.md` — scope and limitations of the checkers.
 
 ## Build the paper
