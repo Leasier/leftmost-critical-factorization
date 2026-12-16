@@ -259,6 +259,12 @@ private theorem localStep_work (w : Nat → α) (n c p : Nat) (h2 : H < 2 * L) :
   dsimp only
   omega
 
+/-- Even a missed query returns at least the current lower scale. -/
+theorem localStep_lower (hp : Least (Period w n) p) (hc : c ≤ n)
+    (hl : 0 < L) (h2 : H < 2 * L) (cap : L ≤ n) :
+    L ≤ (localStep w n c p L H).value := by
+  rcases (localStep_spec hp hc hl h2).1 with eq | ⟨⟨lo, _, _⟩, _⟩ <;> omega
+
 /-- A query returning the sentinel cannot have reached the scale of
 the global period. This also bounds the next scale in the loop. -/
 theorem localStep_bounds (hp : Least (Period w n) p) (hc : c ≤ n)
