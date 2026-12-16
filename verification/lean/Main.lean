@@ -44,4 +44,15 @@ theorem main_result (w : Nat → α) (hn : 0 < n) :
   exact ⟨hp, hc, Nat.lt_of_le_of_lt (hc.2 i crit) ip, work,
     space, scan_buffers w hn, primitive_space w hn, matching_space w hn⟩
 
+/-- The array interface with its own computed period. No comparison
+word, a priori period or out-of-range input convention is required. -/
+theorem findCut_spec (a : Array α) (ha : 0 < a.size) :
+    let w := arrayWord a ha
+    let p := (period w a.size).value
+    let out := solve w a.size
+    findCut? a = some out.value ∧
+      Least (Period w a.size) p ∧ Least (Critical w a.size p) out.value ∧
+      out.value < p ∧ out.work ≤ 7893000 * a.size ∧ Workspace w a.size := by
+  exact ⟨by simp only [findCut?, dite_eq_left ha], main_result (arrayWord a ha) ha⟩
+
 end Leftmost

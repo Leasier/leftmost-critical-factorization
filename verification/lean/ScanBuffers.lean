@@ -1,5 +1,6 @@
 import Execution
 import CandidateSpace
+import PrimitiveSpace
 
 /-!
 # Intermediate data of a costed scan
@@ -306,12 +307,14 @@ theorem step_buffers (pr : Problem w n p r) (inv : Invariant w n p r st)
     install_space inv.records adv, grid_space hp pn hi finish, affordable,
     table_fits hp pn new.space⟩
 
-/-- Every query is bounded. Each nonterminal query additionally gives a
-transition with the buffers established above, followed by the next frame. -/
+/-- Each cut is in range and each local query comes with the register
+bounds for its actual subcalls. Nonterminal frames also cover the
+transition buffers and the next frame. -/
 def BufferFrames (w : Nat → α) (n p : Nat) : Nat → State → Prop
   | 0, _ => False
   | fuel+1, st =>
     let query := localPeriod w n p st.cut
+    st.cut ≤ n ∧ LocalFits w n p st.cut ∧
     Fits n 1 query.value ∧ Fits n 7 query.work ∧
     if query.value = p then True
     else StepBuffers w n p st query.value ∧
@@ -328,7 +331,8 @@ private theorem buffer_frames (pr : Problem w n p r) (inv : Invariant w n p r st
     rw [equal] at cost
     rw [BufferFrames]
     simp only [localPeriod_eq pr.period hi, equal, ↓reduceIte]
-    exact ⟨index_fits pn, scaled_fits (k := 6) (by omega), trivial⟩
+    exact ⟨hi, local_space pr.period hi, index_fits pn,
+      scaled_fits (k := 6) (by omega), trivial⟩
   | @move _ st before diff _ _ _ _ ih =>
     have hi := Nat.le_trans inv.bound pr.first.1.1
     have cost := localPeriod_work pr.period hi
@@ -337,8 +341,8 @@ private theorem buffer_frames (pr : Problem w n p r) (inv : Invariant w n p r st
     have step := (step_correct pr inv before hd).2.1
     rw [BufferFrames]
     simp only [localPeriod_eq pr.period hi, diff, ↓reduceIte, stepCall_value]
-    exact ⟨index_fits (by omega), scaled_fits (k := 6) (by omega),
-      step_buffers pr inv before rfl, ih step⟩
+    exact ⟨hi, local_space pr.period hi, index_fits (by omega),
+      scaled_fits (k := 6) (by omega), step_buffers pr inv before rfl, ih step⟩
 
 def ScanBuffers (w : Nat → α) (n : Nat) : Prop :=
   let gp := period w n

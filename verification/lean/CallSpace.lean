@@ -152,22 +152,38 @@ theorem block_fits (w : Nat → α) (hn : 0 < n) (ha : a ≤ n) (hl : L ≤ n)
       right_scan_fits w hn hd left (by omega), right_scan_fits w hn hd' right (by omega),
       fun _ => direct_fits w hn _ _⟩
 
-/-- Both summaries and the combined charge of a two-stream comparison.
-No matching state is needed when the distance range is empty. -/
+/-- The forward `first` and reverse `largest` iterations on the two
+summaries only test distances in `[L,H]`. Both reflected and translated
+membership indices fit in one word. Empty ranges use zero fuel. -/
+def PieceScansFit (w : Nat → α) (n e b L H : Nat) : Prop :=
+  let f := (twoStream w e b L H).value
+  let m := H + 1 - L
+  let safe := fun d => L ≤ d ∧ d ≤ H ∧ Fits n 1 (e - d) ∧ Fits n 1 (b + (d - L))
+  SeekFits n (fun i => f i = true) safe L m (seek (fun i => f i = true) L m) ∧
+  SeekFits n (fun i => f (H - i) = true) (fun i => safe (H - i)) 0 m
+    (seek (fun i => f (H - i) = true) 0 m)
+
+/-- Both summaries, the combined charge and both possible scans of a
+two-stream comparison. Empty ranges require no matching state. -/
 def PiecesFit (w : Nat → α) (n e b L H : Nat) : Prop :=
   Fits n 5 (twoStream w e b L H).work ∧
   (L ≤ H →
     QueryFits w n b L (e - H) (e - L + 1) ∧
-    QueryFits w n (e - L) L b (b + (H - L) + 1))
+    QueryFits w n (e - L) L b (b + (H - L) + 1)) ∧
+  PieceScansFit w n e b L H
 
 theorem pieces_fit (w : Nat → α) (hn : 0 < n) (hl : L ≤ n) (he : H ≤ e)
     (hen : e ≤ n) (hb : b + H ≤ n) (h2 : H < 2 * L) :
     PiecesFit w n e b L H := by
   have cost := twoStream_work w e b h2
-  refine ⟨scaled_fits (k := 4) (by omega), ?_⟩
-  intro valid
-  obtain ⟨first, last⟩ := stream_requests valid he hen hb
-  exact ⟨query_fits _ hn first (by omega), query_fits _ hn last (by omega)⟩
+  refine ⟨scaled_fits (k := 4) (by omega), ?_, ?_⟩
+  · intro valid
+    obtain ⟨first, last⟩ := stream_requests valid he hen hb
+    exact ⟨query_fits _ hn first (by omega), query_fits _ hn last (by omega)⟩
+  · unfold PieceScansFit
+    dsimp only
+    constructor <;> apply seek_fits hn _ (by omega) <;> intro j lo hi <;>
+      exact ⟨by omega, by omega, index_fits (by omega), index_fits (by omega)⟩
 
 /-- All calls in `localStep`, with the actual guards from its internal
 and one-sided distance cases. The both-external case needs no matcher. -/
