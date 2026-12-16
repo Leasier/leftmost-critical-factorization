@@ -22,8 +22,9 @@ individual checks. The prelude is sufficient. No Lake packages are needed.
 - [`findCut?`](ReadOnly.lean) accepts an array. It returns `none` on an
   empty array and `some c` for the zero-based answer on a nonempty array.
   For example, `findCut? #[0, 0, 1, 0, 1, 1] = some 2`. Cut 4 is also
-  critical. [`findCut_correct`](ReadOnly.lean) permits a different alphabet
-  in the specification provided the equality pattern is preserved.
+  critical. [`findCut_spec`](Main.lean) gives the correctness and resource
+  statements directly for a nonempty array. [`findCut_correct`](ReadOnly.lean)
+  permits a different alphabet if the equality pattern is preserved.
 - [`TimedScan.solve w n`](Solve.lean) takes a read-only index function
   `w : Nat → α` and a length. It returns both `value` and `work`. This
   is the evaluator covered by the resource proofs.
@@ -31,6 +32,11 @@ individual checks. The prelude is sufficient. No Lake packages are needed.
   and candidate occurrences. It supplies the reference scan for the
   refinements. [`solve_value`](Solve.lean) and [`Problem.follows`](Execution.lean)
   relate the costed evaluator to this scan.
+- [`PrimitiveOps.standaloneLocal w n c`](StandaloneLocal.lean) computes
+  one minimum local period without preprocessing. It first uses a
+  sentinel for the global period. Only when a distance can extend past
+  both ends does it compute the global period and continue at the same
+  scale. The total work is at most `142*μ(c)`.
 
 ## Proof map
 
@@ -44,14 +50,13 @@ individual checks. The prelude is sufficient. No Lake packages are needed.
 | Section 7 | [Transition](Transition.lean), [PackedScan](PackedScan.lean), [Provenance](Provenance.lean) | All pending thresholds survive intervening jumps. Records have actual historical sources. The loop terminates at the first critical cut. |
 | Section 8 | [Trace](Trace.lean), [Amortized](Amortized.lean), [Resources](Resources.lean) | Reuse on the actual execution, event-weight sum at most `64*p` and total grid changes |
 | Section 9 | [Workspace](Workspace.lean), [ScanBuffers](ScanBuffers.lean), [PrimitiveSpace](PrimitiveSpace.lean), [QuerySpace](QuerySpace.lean) | Live numeric fields, nested calls, bounded candidate lists, in-range reads and refresh accumulators |
-| Appendix A | [GSParse](GSParse.lean), [GSScan](GSScan.lean), [Probe](Probe.lean), [PeriodSearch](PeriodSearch.lean) | Equality-only streaming matcher, two-piece intersection and minimum period |
-| Appendices B–C | [BlockMax](BlockMax.lean), [Longest](Longest.lean), [LocalSearch](LocalSearch.lean) | Capped block maximum, longest repeated prefix and all four local-period cases |
+| Appendix A | [GSParse](GSParse.lean), [GSScan](GSScan.lean), [Probe](Probe.lean), [PeriodSearch](PeriodSearch.lean), [TwoStreamFold](TwoStreamFold.lean) | Equality-only streaming matcher, increasing distance reports and minimum period |
+| Appendices B–C | [BlockMax](BlockMax.lean), [Longest](Longest.lean), [LocalSearch](LocalSearch.lean), [StandaloneLocal](StandaloneLocal.lean) | Capped block maximum, longest repeated prefix and local-period queries with and without preprocessing |
 
-The section 2 consecutive-cuts statement is used on **internal** cuts.
-[`critical_window`](Factorization.lean) gives a critical cut strictly
-between `l` and `l+p` whenever `p > 1` and `l+p ≤ n`. This matters because
-the cut convention also admits 0 and `n`. For `ab` both end cuts have
-local period 1 and only the middle cut is critical.
+See the [boundary cases](Boundaries.md) for the precise cut intervals,
+the distinction between ordinary skips and target jumps, and which
+event determines the residual bound. Each case links to a proof or a
+reproducible regression.
 
 ## Implementation and proof choices
 
@@ -75,9 +80,10 @@ local period 1 and only the middle cut is critical.
 and bounded record operations carry constant charges. Some searches charge
 their full allowed interval even on an early return. The unit assumes
 constant-time input indexing, symbol equality and arithmetic on a fixed
-number of words, including shifts, division and remainder. The scale count
-is computed once. The evaluator reserves work for finding dyadic scales
-even using successive shifts.
+number of words, including shifts, division and remainder. A power of two
+`2^j` in a scale or mask is the shift `1 <<< j`. The number of scales is
+computed once. The evaluator reserves work for finding dyadic scales even
+using successive shifts.
 
 The matching backend is a fourth-power Galil–Seiferas variant. The
 [preprocessing](GSParse.lean) and [alignment](GSScan.lean) loops count
@@ -97,8 +103,8 @@ extensions, table maintenance and the final local-period query.
 for the table and another 240 for the refresh accumulator. The candidate
 payload has at most 224 index words. A matcher frame has at most ten local
 numeric registers, each bounded by nine words. Fixed request parameters,
-tags and temporary fields are separate. Input-dependent iterations are
-tail calls. The remaining list traversal in `CandidateWork.collect` has
+tags and temporary fields are separate. The unbounded loops defined here
+use tail calls. The list traversal in [`collect`](CandidateWork.lean) has
 depth at most 56 for anchors and two for offsets.
 
 These are source-level bounds with tail-call reuse and fixed nesting.

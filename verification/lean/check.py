@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--independent", action="store_true",
                         help="also check the exported proof closure with Nanoda")
     parser.add_argument("--stress", action="store_true",
-                        help="also run exhaustive tests and a partial jump at K0=1024")
+                        help="also run exhaustive tests and two partial jumps at K0=1024")
     args = parser.parse_args()
     modules = build_order()
     src = (ROOT / "Audit.lean").read_text(encoding="utf-8")
@@ -50,10 +50,20 @@ def main():
         out = Path(tmp)
         env = dict(os.environ, LEAN_PATH=tmp)
 
-        def run(*cmd):
-            print("+", *cmd, flush=True)
+        # elan may expose lean without exposing leanexport or nanoda_bin.
+        # Prefer binaries from the same toolchain that compiles the modules.
+        prefix = subprocess.check_output(
+            ["lean", "--print-prefix"], cwd=ROOT, env=env, encoding="utf-8"
+        ).strip()
+
+        def tool(name):
+            exe = Path(prefix) / "bin" / (name + (".exe" if os.name == "nt" else ""))
+            return str(exe) if exe.is_file() else name
+
+        def run(name, *args):
+            print("+", name, *args, flush=True)
             result = subprocess.run(
-                cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                [tool(name), *args], cwd=ROOT, env=env, stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
             )
             if result.stdout:
@@ -80,7 +90,7 @@ def main():
         if args.independent:
             export = out / "proofs.ndjson"
             with export.open("wb") as f:
-                subprocess.run(["leanexport", "Audit", "--", *names],
+                subprocess.run([tool("leanexport"), "Audit", "--", *names],
                                cwd=ROOT, env=env, stdout=f, check=True)
             run("leanchecker", "--from-export", str(export))
             config = out / "nanoda.json"

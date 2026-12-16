@@ -78,14 +78,17 @@ python3 check.py --independent --stress
 ```
 
 - `python3 check.py` compiles all modules in a fresh temporary directory
-  with warnings treated as errors, checks the axiom reports in
-  [`Audit.lean`](lean/Audit.lean), and replays each module with `leanchecker`.
+  with warnings treated as errors, checks the axiom reports for the public
+  theorems in [`Audit.lean`](lean/Audit.lean), and replays each module with
+  `leanchecker`.
 - `--independent` also exports the audited proof terms with `leanexport`,
   replays that export with `leanchecker` and checks it with `nanoda_bin`.
   The allowlist contains only `propext`, `Classical.choice` and `Quot.sound`.
 - `--stress` runs [`Regression.lean`](lean/Regression.lean) against the
-  definitions on 8,190 binary and 9,840 ternary words. It also checks a
-  partial jump on a word of length 8,199 using `K0 = 1024`.
+  definitions on 8,190 binary and 9,840 ternary words. It checks both
+  local-period routines at all 181,956 cuts and two partial jumps at
+  `K0 = 1024` on words of lengths 8,199 and 8,205. The latter illustrates
+  [which quantum bounds the residual](lean/Boundaries.md#quantized-jumps).
 
 The word-RAM results concern the algorithm and its live mathematical
 data. They do not certify the C++ checkers, the Lean compiler or the
