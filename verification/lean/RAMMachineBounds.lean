@@ -63,11 +63,24 @@ def State.live (s : State) : Nat :=
 def slots (k : Nat) (p : Code) : Nat :=
   24 + 6*k + (4 + 2*k) * depth p
 
-/-- A deliberately generous common word size in multiples of
-`n.log2 + 1`. Static labels, literal counters and pointers also fit for
-short inputs. ALU writes to payload cells use the narrower `Config.width`. -/
+/-- Count labels directly, without materializing the static table. -/
+def nodeCount : Code → Nat
+  | .prim _ => 1
+  | .seq p q | .fan p q => 1 + nodeCount p + nodeCount q
+  | .cond g p q => 1 + nodeCount g + nodeCount p + nodeCount q
+  | .loop body => 1 + nodeCount body
+
+theorem labels_length (p : Code) : (labels p).length = nodeCount p := by
+  induction p <;> simp [labels,nodeCount, *] <;> omega
+
+def staticMax (k : Nat) (p : Code) :=
+  max (slots k p) (max (nodeCount p) (counter p))
+
+/-- A common word size in multiples of `n.log2 + 1`. Static labels,
+literal counters and pointers also fit for short inputs. Payload writes
+use the narrower `Config.width`. -/
 def scale (k : Nat) (p : Code) : Nat :=
-  k + slots k p + (labels p).length + counter p
+  max k ((staticMax k p).log2+1)
 
 /-- Space in units of `n.log2 + 1` bits. -/
 def space (k : Nat) (p : Code) : Nat := slots k p * scale k p
@@ -121,13 +134,21 @@ theorem Safe.live_le (h : Safe C s) : s.live ≤ slots C.k C.root := by
   unfold State.live slots
   omega
 
-private theorem static_holds (h : i ≤ scale C.k C.root) : Holds C i := by
-  apply Nat.lt_of_le_of_lt (Nat.le_trans h
-    (Nat.le_mul_of_pos_right _ (Nat.succ_pos C.n.log2))) Nat.lt_two_pow_self
+theorem static_fits {v n k : Nat} (le : i ≤ v) (width : v.log2 + 1 ≤ k) :
+    Fits n k i := by
+  apply Nat.lt_of_le_of_lt le
+  by_cases h : v = 0
+  · subst v
+    exact Nat.two_pow_pos _
+  exact (Nat.log2_lt h).mp (Nat.le_trans width
+    (Nat.le_mul_of_pos_right _ (Nat.succ_pos n.log2)))
+
+private theorem static_holds (h : i ≤ staticMax C.k C.root) : Holds C i :=
+  static_fits h (Nat.le_max_right _ _)
 
 theorem Safe.stored (h : Safe C s) : Stored C s (space C.k C.root) := by
   have ksmall : C.k ≤ scale C.k C.root := by unfold scale; omega
-  have positive : 1 ≤ scale C.k C.root := by unfold scale slots; omega
+  have positive : 1 ≤ scale C.k C.root := by unfold scale; omega
   refine ⟨h, h.live_le, Nat.mul_le_mul_right _ h.live_le, ?_, ?_, ?_, ?_, ?_⟩
   · intro xs use a m
     have data : Bound C.n C.k xs := by
@@ -139,9 +160,11 @@ theorem Safe.stored (h : Safe C s) : Stored C s (space C.k C.root) := by
     exact (data.2 a m).mono ksmall
   · intro p hp
     obtain ⟨j, hj, eq⟩ := List.mem_iff_getElem.mp hp
-    exact ⟨j, static_holds (by unfold scale; omega), by rw [List.getElem?_eq_getElem hj, eq]⟩
+    rw [labels_length] at hj
+    exact ⟨j, static_holds (by unfold staticMax; omega), by
+      rw [List.getElem?_eq_getElem (by rw [labels_length]; exact hj), eq]⟩
   · intro a bound
-    exact static_holds (by unfold scale slots at *; omega)
+    exact static_holds (by unfold staticMax slots at *; omega)
   · have base : Fits C.n 1 C.n := by
       rw [Fits, Nat.one_mul]
       by_cases zero : C.n = 0

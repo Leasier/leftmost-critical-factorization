@@ -55,6 +55,22 @@ def Agree (same : Nat → Nat → Bool) (w : Nat → Nat) (n : Nat) : Prop :=
 Taking the residue specifies truncation to the low bits. -/
 def word (width x : Nat) : Nat := x % 2^width
 
+/- Avoid allocating an explicit power of two to simulate a register
+write when the value already fits. This optimization of the Lean test
+interpreter preserves the hardware truncation equation above. -/
+private def truncateWord (width x : Nat) : Nat :=
+  if x.log2 < width then x else x % 2^width
+
+@[csimp] theorem word_fast : @word = @truncateWord := by
+  funext width x
+  unfold word truncateWord
+  split
+  · rename_i h
+    by_cases hx : x = 0
+    · simp [hx]
+    exact Nat.mod_eq_of_lt ((Nat.log2_lt hx).mp h)
+  · rfl
+
 /-- ALU semantics. Subtraction saturates, division by zero returns zero,
 and remainder by zero returns the dividend. Oversized left shifts never
 construct a large intermediate. The empty input needs no letter read. -/
