@@ -32,6 +32,16 @@ theorem threshold_example :
     mu w 12 4 = 3 ∧ extend w 12 4 3 = 6 ∧ reach w 12 3 6 = 7 ∧
     mu w 12 6 = 1 ∧ mu w 12 7 = 10 ∧ leftmostCut w 12 = 7 := by decide
 
+/-- The bound on an ordinary extension is non-strict. At cut 3, the
+scan skips cut 4, whose minimum local period is still 2. The strict
+bound for an additional target jump starts after the endpoint. -/
+theorem ordinary_skip :
+    let w := word "00101000"
+    let init := initial w 8 6
+    globalPeriod w 8 = 6 ∧ init.cut = 3 ∧
+    mu w 8 3 = 2 ∧ extend w 8 3 2 = 4 ∧ mu w 8 4 = 2 ∧
+    (loop w 8 6 1 init).cut = 5 ∧ leftmostCut w 8 = 5 := by decide
+
 /-! ## A target lookup with nonzero displacement
 
 The middle region repeats `0001 · 0001 · 1`. The non-unit events

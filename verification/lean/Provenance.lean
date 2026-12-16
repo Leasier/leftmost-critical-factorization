@@ -362,6 +362,50 @@ theorem TargetOrigin.unique_hit (o : TargetOrigin w n p t b z v a G i J)
   rw [← hb, bandScale_bucket hd, cell] at hit
   exact Prod.mk.inj (Option.some.inj (decoded.symm.trans hit))
 
+/-- A jump past `H + 1` leaves less than one quantum of the event
+that **took** the jump. A smaller event skipped by that jump need
+not give a valid scale for this residual. The strict local-period
+bound likewise applies to the extra cuts after `H`. -/
+theorem Problem.jump_residual (pr : Problem w n p r) (ir : i < r)
+    (seen : visited w n p i)
+    (extra : endpointAt w n i + 1 < (history w n p (i+1)).cut) :
+    let q := (history w n p (i+1)).cut
+    q ≤ thresholdAt w n i ∧ thresholdAt w n i < q + quantum (mu w n i) ∧
+    ∀ j, endpointAt w n i < j → j < q → mu w n j < mu w n i := by
+  have adv := (pr.visit_step ir seen).1
+  have next : (history w n p (i+1)).cut = endpointAt w n i +
+      jump w n (mu w n i) (endpointAt w n i) i
+        (slotsAt w n p i (bucket (mu w n i))).saved := by
+    rw [step_history seen]
+    rfl
+  rw [next] at extra
+  cases stored : (slotsAt w n p i (bucket (mu w n i))).saved with
+  | none => simp [stored, jump] at extra
+  | some z =>
+    rw [stored, jump] at extra next
+    split at extra
+    case isFalse => omega
+    rename_i tests
+    rw [ite_eq_left tests] at next
+    split at extra
+    case isFalse => omega
+    rename_i decoded
+    rw [ite_eq_left decoded] at next
+    obtain ⟨v, a, G, t, J, origin⟩ := pr.target_origin (Nat.le_of_lt ir) stored
+    have cell : (history w n p i).cut / scale (mu w n i) + z.delta =
+        endpointAt w n i / scale (mu w n i) := by
+      rw [show (history w n p i).cut = i from seen]
+      exact tests.2
+    obtain ⟨rfl, rfl⟩ := origin.unique_hit (by omega : 0 < mu w n i) rfl cell decoded
+    have th := (adv.event tests.1).threshold
+    have safe := adv.limited tests.1
+    refine ⟨safe, ?_, fun j hj jq =>
+      th.below j (Nat.lt_of_le_of_lt th.ch hj) (Nat.lt_of_lt_of_le jq safe)⟩
+    have bound := origin.rounding.2.2.2
+    dsimp only [thresholdAt]
+    rw [th.intrinsic_eq, next]
+    omega
+
 /-- Section 7 at any history prefix. In particular it holds at every
 iteration, including the final one. All earlier cuts are noncritical,
 and every occupied field has one of the historical witnesses above. -/

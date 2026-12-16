@@ -56,13 +56,8 @@ theorem target_sound (src : Threshold w n v a G A i)
 /-- The separator `b = D-2a` is positive. -/
 theorem near_strict (src : Threshold w n v a G A i)
     (cur : Threshold w n i D H C N) : 2*a < D := by
-  have ca := src.ch
-  have gi := src.hn
-  have ih := cur.start
   have hn := cur.stop
-  exact Template.strict_double (central_square src) src.least.1.1 (by omega) src.nc
-    cur.left (double_lower src cur) (fun t lo ht => cur.run t lo (by omega))
-    (unbordered_right cur.least (by omega))
+  exact (mu_spec w (by omega) i).unique cur.least ▸ src.strict_double
 
 /-- Apply the AAB subclaim on the entire open interval `(C,N)`. -/
 theorem near_small (src : Threshold w n v a G A i)

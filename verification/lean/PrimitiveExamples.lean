@@ -30,6 +30,21 @@ theorem block_maximum :
     (blockMax (word "aaaaaaaaaa") 10 1 3 2).value = 4 ∧
     (blockMax (word "aaaaaa") 6 3 5 2).value = 3 := by decide
 
+/-- A block of width `L` can have exactly `L` starts. The first block on
+`aaaab` doubles the scale to 2. Both starts in `[1,3)` then match `aa`. -/
+theorem full_block :
+    let w := word "aaaab"
+    (period w 5).value = 5 ∧ (blockMax w 5 1 2 1).value = 2 ∧
+    (probe w 0 2 1 3).value = .many 1 2 2 ∧ (blockMax w 5 1 3 2).value = 3 := by decide
+
+/-- In the exceptional case the two template breaks have the same
+relative offset. Their absolute positions in the word differ by `x`. -/
+theorem equal_offsets :
+    let w := word "aaabaaaab"
+    let A := Window.rightEnd w 6 3 1
+    let E := Window.rightEnd w 9 8 1
+    A = 3 ∧ E = 8 ∧ E - 5 = A ∧ (direct w 9 5 6).value = 4 := by decide
+
 /-- Cuts 1, 2 and 4 of `ababa` cover the left-external, internal and
 right-external cases. The other word has two both-external answers. -/
 theorem four_cases :

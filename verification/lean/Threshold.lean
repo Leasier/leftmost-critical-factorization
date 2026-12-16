@@ -140,6 +140,27 @@ theorem Event.threshold (ev : Event w n x d H) :
       (fun t ct ty => below t ct (by omega))
     omega
 
+/-- Equality in the doubling bound is impossible, even if the
+threshold is the final cut and its right half would be truncated.
+The comparison at `H-d` for distance `2*d` would undo the mismatch. -/
+theorem Threshold.strict_double (th : Threshold w n x d H C N) :
+    2*d < mu w n N := by
+  have lower := th.double
+  have left := th.left
+  have start := th.start
+  have stop := th.stop
+  have hn := th.hn
+  have nc := th.nc
+  have ch := th.ch
+  apply Nat.lt_of_not_ge
+  intro upper
+  have h : Local w n N (2*d) := (show mu w n N = 2*d by omega) ▸ (mu_spec w (by omega) N).1
+  have a := th.run (H-d) (by omega) (by omega)
+  have b := h.2 (H-d) (by omega) (by omega) (by omega)
+  rw [Nat.sub_add_cancel (by omega)] at a
+  rw [show H-d + 2*d = H+d by omega] at b
+  exact th.mismatch (a.symm.trans b)
+
 theorem Threshold.first (th : Threshold w n x d H C N) :
     Least (fun y => H < y ∧ d ≤ mu w n y) N := by
   refine ⟨⟨th.hn, Nat.le_trans (by omega) th.double⟩, ?_⟩
