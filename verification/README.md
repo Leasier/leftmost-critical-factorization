@@ -58,49 +58,35 @@ The exhaustive suites of the two threshold checkers stop at length 11, where no 
 
 `./lemma_audit P B S` changes the pattern length, the binary length, and the number of structured words; the defaults are `10 16 60000` and take a few seconds. A run with `11 21 1500000` (4,416,096 words, 201,214 near-doubling pairs) also passed every check; its output is not recorded here.
 
-The same limits apply as above: these are finite tests of the lemma statements. They do not test the amortized time bound, and no program in this directory implements the linear-time algorithm.
+These finite C++ tests cover the lemma statements. The proof of the
+amortized bound for the executable scan is in the Lean development below.
 
 ## Lean proofs
 
-The [Lean sources](lean/) use Lean 4.37.0 and its prelude. With elan and
-Python 3 installed, run the following from the repository root.
+[`Leftmost.main_result`](lean/Main.lean) covers the solver on every nonempty
+read-only word over an alphabet with decidable equality. It gives the least
+global period, the **least** critical cut, a linear bound on normalized
+work, and bounds on the registers and buffers of the scan, preprocessing
+and matching routines. See the [proof map and cost model](lean/README.md).
+
+The sources use the prelude of Lean 4.37.0. With Python 3 and the pinned
+toolchain on `PATH` (or selected by elan), run from the repository root.
 
 ```sh
 cd verification/lean
-python3 check.py
+python3 check.py --independent --stress
 ```
 
-The checker compiles the local imports of [`Audit.lean`](lean/Audit.lean) in
-a fresh directory, treats warnings as errors, checks the axiom reports and
-replays the declarations with `leanchecker`. Pass `--independent` to also
-export the listed proof terms, replay the export, and verify it with Nanoda.
-The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+- `python3 check.py` compiles all modules in a fresh temporary directory
+  with warnings treated as errors, checks the axiom reports in
+  [`Audit.lean`](lean/Audit.lean), and replays each module with `leanchecker`.
+- `--independent` also exports the audited proof terms with `leanexport`,
+  replays that export with `leanchecker` and checks it with `nanoda_bin`.
+  The allowlist contains only `propext`, `Classical.choice` and `Quot.sound`.
+- `--stress` runs [`Regression.lean`](lean/Regression.lean) against the
+  definitions on 8,190 binary and 9,840 ternary words. It also checks a
+  partial jump on a word of length 8,199 using `K0 = 1024`.
 
-### Lean proof of the leftmost-cut characterization
-
-[`Leftmost.lean`](lean/Leftmost.lean) can also be checked on its own with
-`lean -DwarningAsError=true Leftmost.lean` in `verification/lean`.
-
-- `Leftmost.exists_early_critical` proves that some critical cut lies below
-  the minimum period `p`. The proof uses two opposite maximal suffixes and
-  an auxiliary ordering of the letters occurring in the word.
-- `Leftmost.leftmost_characterization` proves `k < c_* < p` for `p > 1`,
-  where `k` is the longest prefix repeated at a shift `0 < s < p`. Every cut
-  strictly between `k` and `c_*` has an internal minimum local period.
-  Thus `c_*` is the first cut after `k` with an external minimum local period.
-- `Leftmost.leftmost` proves existence for every nonempty word over an
-  arbitrary alphabet and includes the `p = 1` case, where `c_* = 0`.
-
-### Structural results and amortization
-
-| Manuscript | Lean modules | Result |
-| --- | --- | --- |
-| Section 2 | `Geometry` | Both one-sided unbordered halves, gap, maximum crossing, and containment |
-| Section 3 | `Threshold`, `Terminal` | Extension stops, the first **positive** unbordered rotation exists, the threshold is independent of context, and the next weight at least doubles |
-| Section 4 | `Template`, `NearDoubling` | Phase uniqueness, the `AAB` subclaim, and the exact endpoint, block, and common threshold for reuse |
-| Section 5 | `Occurrences`, `Window`, `Candidates` | Short-window progression and a complete candidate list of at most 112 pairs |
-| Section 8 | `Amortized` | Total event weight at most `64*p` for a trace satisfying the local spacing, doubling, and reuse conditions |
-
-The structural proofs cover arbitrary input lengths. The amortization theorem
-currently takes the trace conditions as hypotheses. These files do not yet
-connect them to an execution of the packed scan or verify the C++ checkers.
+The word-RAM results concern the algorithm and its live mathematical
+data. They do not certify the C++ checkers, the Lean compiler or the
+runtime allocator.

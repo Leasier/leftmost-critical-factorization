@@ -1,4 +1,4 @@
-"""Rebuild the Lean proofs from source. Use --independent for Nanoda replay."""
+"""Rebuild and replay the proofs and optionally run the executable regressions."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def build_order():
-    """Visit the local imports of Audit.lean, dependencies first."""
+    """Check the regression executable and the proof suite, dependencies first."""
     seen = set()
     order = []
 
@@ -26,7 +26,11 @@ def build_order():
             visit(dep)
         order.append(name)
 
-    visit("Audit")
+    visit("Regression")
+    visit("Audit")  # The final module prints the proof dependency reports.
+    missing = {p.stem for p in ROOT.glob("*.lean")} - seen
+    if missing:
+        raise RuntimeError("Unverified Lean modules: " + ", ".join(sorted(missing)))
     return order
 
 
@@ -34,6 +38,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--independent", action="store_true",
                         help="also check the exported proof closure with Nanoda")
+    parser.add_argument("--stress", action="store_true",
+                        help="also run exhaustive tests and a partial jump at K0=1024")
     args = parser.parse_args()
     modules = build_order()
     src = (ROOT / "Audit.lean").read_text(encoding="utf-8")
@@ -85,6 +91,8 @@ def main():
                 "pp_to_stdout": True, "pp_declars": [], "print_success_message": True,
             }), encoding="utf-8")
             run("nanoda_bin", str(config))
+        if args.stress:
+            run("lean", "-DwarningAsError=true", "--run", "Regression.lean")
         print(f"OK: {len(modules)} modules and {len(names)} proof entry points.")
 
 

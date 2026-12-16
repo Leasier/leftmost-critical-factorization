@@ -11,7 +11,7 @@ This repository contains a standalone research manuscript and definition-level c
 - `verification/threshold_constant_audit.cpp` — checker for the locally encoded pending/target records and quantized jumps. It includes `threshold_audit.cpp` with its test driver disabled.
 - `verification/lemma_audit.cpp` — independent statement-level checker: each lemma is tested at every cut that satisfies its hypotheses, not only along one scan. It also runs the appendix procedures for `p`, `k`, and local periods against the definitions.
 - `verification/*-results.txt` — output from the actual reruns recorded for this repository.
-- [`verification/lean/`](verification/lean/) — Lean 4 proofs for the leftmost cut, threshold geometry, near-doubling, candidates, and amortization. See the [verification instructions and scope](verification/README.md#lean-proofs).
+- [`verification/lean/`](verification/lean/) — executable Lean 4 solver and proofs for the least critical cut, linear work and bounded word-RAM workspace. Start with [the main theorem](verification/lean/Main.lean) or the [verification instructions](verification/README.md#lean-proofs).
 - `verification/README.md` — scope and limitations of the checkers.
 
 ## Build the paper
@@ -48,6 +48,8 @@ The recorded run of the lemma checker covers 266,934 words (all equality pattern
 ## Important scope note
 
 The C++ programs are **checkers, not implementations of the asymptotically optimal algorithm**. They use slow direct oracles for global periods, local periods, cyclic threshold distances, and candidate enumeration. The second checker does exercise packed pending/target fields and checks reconstruction, non-overtaking, target soundness, and final answers. Its auxiliary vectors and direct oracles are test instrumentation. The `O(n)` time and `O(1)` extra-word bounds are established by the mathematical construction and cited matching primitive in the manuscript, not by the runtime of these checkers.
+
+The [Lean development](verification/lean/) includes its own equality-only streaming matcher. Its cost and register bounds concern the algorithm in the manuscript's word-RAM model. The C++ programs, Lean compiler and runtime are outside the formalization.
 
 The manuscript is a research manuscript and has not undergone independent peer review. No claim of literature priority is made.
 
