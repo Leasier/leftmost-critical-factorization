@@ -99,7 +99,7 @@ used by the tests and inductive proofs are external observations.
    sequence of [individual instructions](RAMVM.lean). Copies, drops
    and concatenations use a [forward loop](RAMVMCopyLoop.lean) with
    one data word transferred per pass. [`RAMVMControl`](RAMVMControl.lean)
-   proves that the code preserves lower regions and reuses its own
+   proves that the code preserves saved regions and reuses its own
    region on each back edge. Thus the register machine needs no dynamic
    call stack. [`RAMVMSize`](RAMVMSize.lean) bounds the static program
    length and number of simultaneous regions.
@@ -116,24 +116,59 @@ tuple program. [`machine_result`](RAMResult.lean) bounds that execution
 including the return stack. Its independent execution path helps test
 the compiler against a second machine with different storage choices.
 
+## Compiling tuples
+
+A tuple has a length word and up to `K` payload words. The compiler
+records its source base, destination base and first free scratch address.
+The destination can coincide with the source or lie above it without
+overlap. [`Frame`](RAMVMCode.lean) protects all lower cells and any
+saved values between the destination and the scratch area.
+
+For a fan `(p, q)`, the compiler evaluates `q` in scratch first. It
+then evaluates `p` at the destination, with its own scratch area starting
+above the saved result of `q`. Both arms can read the same argument.
+One append puts their results in the original order. A literal right
+arm needs only a direct append. A conditional reads its test in scratch.
+A loop entered out of place copies its input once, before the back edge.
+
+The compiler recognizes `drop j` followed by `take 1`. If `j < K`, it
+copies the addressed field and sets the output length to the result
+of `j < length`. A copied word outside the current tuple is ignored
+when this length is zero. If `j ≥ K`, the compiler emits just a length
+reset. [`project_run`](RAMVMControl.lean) covers both cases, including
+arbitrary initial contents of unused cells.
+
+The source program tracks the number of fields separately from the
+width of their values. In particular, the scan carries the packed table
+in one field. [Table refresh](RAMPack.lean) uses the bound on the
+unprocessed slots to show that shifting the accumulator and adding
+the next slot still fit the existing 240-index-word budget.
+
 ## Interpreting the constants
 
-For tuple capacity `K`, the compiler charges at most `41*(K+1)` machine
-instructions per tuple evaluation step. A fan is the largest fixed
-overhead. It has two copies, two joins and a length reset. If `T` is the
-tuple program's time coefficient, its bound on this input is `T*(n+1)`.
-For `n > 0`, including the halt gives `c = 2*41*(K+1)*T+1`. The static
-allocation uses `d = regions(code)*(K+1)` cells and `s = (d+24)*k` index
-words. The width multiplier also covers instruction fields and addresses,
-even for a one-symbol input.
+For tuple capacity `K`, the compiler charges at most `12*K+7` instructions
+per tuple evaluation step. The largest allowance covers a loop entry
+copy (`6*K+5`) and the test, tag removal and back edge (`6*K+2`).
+The body has its own charge. If `T` is the tuple program's time
+coefficient, its bound on this input is `T*(n+1)`. For `n > 0`, including
+the halt gives `c = 2*(12*K+7)*T+1`. The allocation uses
+`d = regions(code)*(K+1)` cells and `s = (d+24)*k` index words. The
+width multiplier `k` also covers instruction fields and addresses, even
+for a one-symbol input.
 
-The regression prints the computed constants. The two-output program
-in this version has 414,845 instruction rows, 13,392 data cells and a
-width multiplier of 278. The conservative bounds are
-`186986077410933739*n` instructions and 3,729,648 index words. These
-constants come from worst-case composition and full-size allocation of
-every region. For comparison, the actual finite-word execution on
-`001011` takes 602,175 instructions including halt.
+For the two-output program, `K = k = 240`. There are 122,443 read-only
+instruction rows and 26 tuple regions occupying 6,266 writable data cells.
+The conservative bounds are `47191181818727675*n` instructions and
+1,509,600 index words. The [regression](RAMRegression.lean) prints these
+constants, checks small compiler examples with nonzero scratch data and
+counts actual finite-word instructions through halt.
+
+| Input | Period | Leftmost cut | Instructions |
+| --- | ---: | ---: | ---: |
+| `a` | 1 | 0 | 692 |
+| `aaa` | 1 | 0 | 26,194 |
+| `001011` | 6 | 2 | 110,679 |
+| `aabbabbabaaa` | 10 | 7 | 419,513 |
 
 The [source work bound](Main.lean) of `7893000*n` uses normalized units.
 The register-machine time bound above counts an execution of a specific

@@ -128,7 +128,8 @@ theorem cost_weight (a : Tape) (x : Job) : x.d ≤ cost a x := by
 def impl (ext : ExtendImpl) (read : ReadPairImpl) (rank : RankCallImpl)
     (grid : GridImpl) (pack : RefreshImpl) : Impl args Valid out cost := by
   intro k
-  let C := context args Valid cost k
+  apply Can.frame (context args Valid cost k) 5 (fun _ => rfl)
+  let C := (context args Valid cost k).frame 5 (fun _ => rfl)
   have n : Num C (fun i => i.2.n) := Num.reg C 0 (fun _ => rfl)
   have levels : Num C (fun i => i.2.p.log2+1) := Num.reg C 1 (fun _ => rfl)
   have cut : Num C (fun i => i.2.st.cut) := Num.reg C 2 (fun _ => rfl)

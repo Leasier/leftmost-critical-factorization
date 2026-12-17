@@ -19,8 +19,8 @@ def operands (b : Nat) : List Instr :=
    .zero .tmp 1,
    .mov .j (.cell (b+2))]
 
-def binary (b : Nat) (op : Bin) : List Instr :=
-  operands b ++ [.calc (.cell (b+1)) op .i .j, .mov (.cell b) (.lit 1)]
+def binary (src b : Nat) (op : Bin) : List Instr :=
+  operands src ++ [.calc (.cell (b+1)) op .i .j, .mov (.cell b) (.lit 1)]
 
 variable {d pc b : Nat} {e : Env} {s : File d} {xs : List Nat} {op : Bin}
 
@@ -80,7 +80,7 @@ theorem operands_run (hd : Fits e.n e.k d) (h : At e pc (operands b))
 
 theorem single {m : Mem d} {v : Nat} (room : b+1 < d) :
     Tuple (write (write m (b+1) v) b 1) b [v] ∧
-      Keeps m (write (write m (b+1) v) b 1) b := by
+      ∀ j, j < b ∨ b+1 < j → read (write (write m (b+1) v) b 1) j = read m j := by
   refine ⟨⟨read_write _ (by omega) _,?_⟩,?_⟩
   · intro j hj
     have : j = 0 := by simp at hj; omega
@@ -90,12 +90,13 @@ theorem single {m : Mem d} {v : Nat} (room : b+1 < d) :
   · intro j hj
     rw [read_other _ (by omega),read_other _ (by omega)]
 
-theorem binary_run {w : Nat → Nat} (hs : Agree e.same w e.n) (hd : Fits e.n e.k d)
-    (h : At e pc (binary b op)) (x : Tuple s.mem b xs)
-    (room : b + xs.length < d) (dest : b+1 < d)
+theorem binary_run {src : Nat} {w : Nat → Nat} (hs : Agree e.same w e.n) (hd : Fits e.n e.k d)
+    (h : At e pc (binary src b op)) (x : Tuple s.mem src xs)
+    (room : src + xs.length < d) (dest : b+1 < d)
     (small : Fits e.n e.k (op.run w e.n (xs.headD 0) (xs.tail.headD 0))) :
-    ∃ a : File d, Runs e pc s (pc+(binary b op).length) a 9 ∧
-      Tuple a.mem b [op.run w e.n (xs.headD 0) (xs.tail.headD 0)] ∧ Keeps s.mem a.mem b := by
+    ∃ a : File d, Runs e pc s (pc+(binary src b op).length) a 9 ∧
+      Tuple a.mem b [op.run w e.n (xs.headD 0) (xs.tail.headD 0)] ∧
+      ∀ j, j < b ∨ b+1 < j → read a.mem j = read s.mem j := by
   unfold binary at h
   obtain ⟨a,run,mem,l,r⟩ := operands_run hd h.left x room
   let v := op.run w e.n (xs.headD 0) (xs.tail.headD 0)

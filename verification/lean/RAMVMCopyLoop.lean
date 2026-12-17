@@ -79,7 +79,8 @@ theorem run_copy (hd : Fits e.n e.k d) (h : At e pc code)
     (src : s.i + s.rem ≤ d) (dest : s.j + s.rem ≤ d)
     (safe : s.j ≤ s.i ∨ s.i + s.rem ≤ s.j) :
     ∃ out : File d, Runs e pc s (pc + code.length) out (6 * xs.length + 1) ∧
-      Words out.mem s.j xs ∧ Keeps s.mem out.mem s.j := by
+      Words out.mem s.j xs ∧
+      ∀ j, j < s.j ∨ s.j + xs.length ≤ j → read out.mem j = read s.mem j := by
   induction xs generalizing s with
   | nil =>
     have test : s.rem = 0 := count
@@ -103,16 +104,16 @@ theorem run_copy (hd : Fits e.n e.k d) (h : At e pc code)
       dsimp only [advance]
       rw [read_write _ (by omega)]
       exact data 0 (by simp)
-    change Keeps (advance s).mem out.mem (s.j + 1) at kept
+    dsimp only [advance] at kept
     refine ⟨out, (start.trans rest).mono (by rw [List.length_cons]; omega), ?_, ?_⟩
     · intro j hj
       cases j with
-      | zero => exact (kept s.j (Nat.lt_succ_self _)).trans written
+      | zero => exact (kept s.j (.inl (Nat.lt_succ_self _))).trans written
       | succ j =>
         rw [List.getElem_cons_succ, Nat.add_comm j 1, ← Nat.add_assoc]
         exact copied j (Nat.lt_of_succ_lt_succ hj)
     · intro j hj
-      rw [kept _ (by omega)]
-      exact read_other _ (Nat.ne_of_gt hj) _
+      rw [List.length_cons] at hj
+      rw [kept _ (by omega), read_other _ (by omega)]
 
 end Leftmost.RAM.VM.Forward
