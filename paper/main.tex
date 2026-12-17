@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-We study the leftmost critical factorization problem for a read-only word over an arbitrary unordered alphabet when symbol access is restricted to equality tests. The algorithm of Kosolobov finds the leftmost critical factorization in linear time and linear space. We give a constant-extra-space construction based on a left-to-right scan of local periods. The scan is accelerated by threshold certificates: an internal local period determines the first later cut whose local period reaches its scale. These thresholds have a doubling property. When two consecutive threshold scales are close to a factor of two, an \(AAB\)-periodic region forces a later event to reuse the same comparison endpoint and the same primitive terminal block. We encode the resulting pending and target certificates by ranks in constant-size lists of local candidates, rather than by absolute positions. Downward quantization of the cached jump leaves short residual intervals; a dyadic spacing argument shows that the residual work still satisfies a strictly contracting linear recurrence. The resulting algorithm uses \(O(n)\) time and \(O(1)\) extra machine words. We give proofs of the period, repeated-prefix, and local-period primitives used by the construction, which are built on the cited constant-space matching algorithm of Galil and Seiferas, and report definition-level computational checks. This manuscript has not undergone independent peer review.
+We study the leftmost critical factorization problem for a read-only word over an arbitrary unordered alphabet when symbol access is restricted to equality tests. The algorithm of Kosolobov finds the leftmost critical factorization in linear time and linear space. We give a constant-extra-space construction based on a left-to-right scan of local periods. The scan is accelerated by threshold certificates: an internal local period greater than one determines the first cut beyond its right extension whose local period reaches its scale. These thresholds have a doubling property. When two consecutive threshold scales are close to a factor of two, an \(AAB\)-periodic region forces a later event to reuse the same comparison endpoint and the same primitive terminal block. We encode the resulting pending and target certificates by ranks in constant-size lists of local candidates, rather than by absolute positions. Downward quantization of the cached jump leaves short residual intervals; a dyadic spacing argument shows that the residual work still satisfies a strictly contracting linear recurrence. The resulting algorithm uses \(O(n)\) time and \(O(1)\) extra machine words. We give proofs of the period, repeated-prefix, and local-period primitives used by the construction, which are built on the cited constant-space matching algorithm of Galil and Seiferas, and report definition-level computational checks. This manuscript has not undergone independent peer review.
 \end{abstract}
 
 \section{Introduction}
@@ -51,14 +51,14 @@ A critical factorization is a cut at which the local period equals the global mi
 
 The leftmost requirement matters. A procedure that finds some critical cut does not solve the same problem: different critical cuts may have different positions, and the earliest one is characterized by a prefix-repetition parameter. The direct scan suggested by this characterization computes a local period, extends it to the right, and skips the positions certified by that period. Its correctness is straightforward, but recomputing local periods can cost the sum of their values. The linear-time algorithm of \citet{Kosolobov2016} controls this sum by reusing local-period information in arrays indexed by input positions. Such arrays are not available in a constant-space algorithm.
 
-The construction here changes what is stored. A local period \(d\) at a cut \(x\) determines a rightward periodic run ending at a position \(H\). The initial right half of the run is unbordered. The terminal length-
-\(d\) block is a cyclic rotation of that half and is therefore primitive. Its cyclic rotations determine a distance \(f\) such that \(H+f\) is the first later cut whose local period reaches \(d\). We call this position the threshold of the event. Before the threshold, every non-unit local period is less than \(d/2\); at the threshold, the local period is at least \(2d\). Thus thresholds form a hierarchy of geometrically separated scales.
+The construction here changes what is stored. An internal local period \(d>1\) at a cut \(x\) before the leftmost critical cut determines a rightward periodic run ending at a position \(H\). The initial right half of the run is unbordered. The terminal length-
+\(d\) block is a cyclic rotation of that half and is therefore primitive. Its cyclic rotations determine a distance \(f\) such that \(H+f\) is the first cut after \(H\) whose local period reaches \(d\). We call this position the threshold of the event. On \((H,H+f)\) every non-unit local period is less than \(d/2\). At the threshold the local period is at least \(2d\). Thus thresholds form a hierarchy of geometrically separated scales.
 
 Most thresholds can be handled without retaining a long history. The only expensive situation is a near-doubling pair: a threshold event of weight \(D\) follows an event of weight \(a\), with \(2a\le D<7a/3\). In this case, the relevant region is periodic with period \(D=2a+b\), where \(0<b<a/3\), and has the form \((AAB)^\mathbb Z\), with \(A\) unbordered and \(|A|=a\). A combinatorial property of this template forces the next event of weight \(a\), if one occurs in the relevant interval, to have a prescribed comparison endpoint and the same primitive terminal block as the earlier event. This is exactly the information needed for a safe jump.
 
 There are two obstacles to storing that information. First, a pending event seems to require its absolute weight and endpoint, two \(\Theta(\log n)\)-bit integers. Second, there are logarithmically many simultaneously pending scales. The key observation is that the endpoint lies in a grid cell of width comparable to the weight. Within a fixed scale bucket and grid cell, only constantly many pairs can be endpoints of a sufficiently long equality run witnessed by an unbordered square. A local enumeration procedure lists a superset of all such pairs in a fixed order. We store a candidate rank and a small grid residue instead of the absolute coordinates. A later scan reconstructs the same list and recovers the exact pair.
 
-A target certificate stores a downward-rounded threshold distance. The rounded jump is never larger than the true threshold distance, so it cannot invalidate correctness. It may leave a residual tail of length less than \(a/1024\). The near-doubling structure bounds the number and total weight of large events in such a tail, while the remaining small events split into a constant number of smaller subproblems. This gives a recurrence with contraction factor at most \(13/14\).
+A target certificate stores a downward-rounded threshold distance. The rounded jump is never larger than the true threshold distance, so it cannot invalidate correctness. A hit at weight \(a\) leaves a residual tail of length less than \(a/1024\). The near-doubling structure bounds the number and total weight of large events in such a tail, while the remaining small events split into a constant number of smaller subproblems. This gives a recurrence with contraction factor at most \(13/14\).
 
 \begin{theorem}[Main result]\label{thm:main}
 Let \(w\) be a nonempty read-only word of length \(n\) over an arbitrary alphabet. If the only permitted operation on symbols is equality comparison, then its leftmost critical cut can be found deterministically in \(O(n)\) time using \(O(1)\) extra words of \(\Theta(\log(n+1))\) bits each.
@@ -85,7 +85,7 @@ The word-RAM has word size \(\Theta(\log(n+1))\). Arithmetic on indices, compari
 
 We also use the classical fact that a word is primitive if and only if it has an unbordered conjugate (see, e.g., \citealp{Lothaire1997}). This fact alone does not make the minimum in the definition of \(f(F)\) well defined, because that minimum excludes the rotation \(F\) itself; the existence of an unbordered rotation \(\operatorname{rot}_t(F)\) with \(1\le t<d\) follows from the Critical Factorization Theorem applied to \(FF\), as in the proof of \cref{lem:threshold}.
 
-We use the following classical facts. The Critical Factorization Theorem (CFT) states that if \(p>1\), every \(p-1\) consecutive cuts contain a critical cut \citep{CesariVincent1978,Lothaire1997}. Fine--Wilf states that a word with periods \(r,s\) and length at least \(r+s-\gcd(r,s)\) also has period \(\gcd(r,s)\) \citep{FineWilf1965}. We use the Galil--Seiferas algorithm as an exact matching primitive: a pattern of length \(m\) can be matched against a read-only text of length \(N\), reporting all occurrences in \(O(m+N)\) time and constant extra words using equality tests only \citep{GalilSeiferas1983}. The matching state can be paused after an output and resumed; this is simply the same deterministic scan with its constant-size state retained.
+We use the following classical facts. The Critical Factorization Theorem (CFT) states that if \(p>1\) and \(0\le \ell\le n-p\), at least one of the \(p-1\) cuts \(c\) with \(\ell<c<\ell+p\) is critical \citep{CesariVincent1978,Lothaire1997}. Fine--Wilf states that a word with periods \(r,s\) and length at least \(r+s-\gcd(r,s)\) also has period \(\gcd(r,s)\) \citep{FineWilf1965}. We use the Galil--Seiferas algorithm as an exact matching primitive: a pattern of length \(m\) can be matched against a read-only text of length \(N\), reporting all occurrences in \(O(m+N)\) time and constant extra words using equality tests only \citep{GalilSeiferas1983}. The matching state can be paused after an output and resumed; this is simply the same deterministic scan with its constant-size state retained.
 
 \begin{lemma}[Unbordered halves; Kosolobov's Lemma 3]\label{lem:unbordered}
 If \(d=\mu(c)\) is not right-external, then \(w[c:c+d)\) is unbordered. If \(d\) is not left-external, then \(w[c-d:c)\) is unbordered. In particular, both halves of an internal minimum-period square are unbordered.
@@ -233,8 +233,8 @@ internal.
 
 Finally, \(N_x\le c_*\), since \(\mu(c_*)=p\ge d\) and \(N_x\)
 is the first cut after \(H\) whose local period reaches \(d\).
-The preceding argument also proves that every cut in
-\((C,N_x)\) has non-unit local period below \(d/2\), as claimed.
+The preceding argument also proves that every non-unit local period in
+\((C,N_x)\) is below \(d/2\), as claimed.
 \end{proof}
 
 \begin{remark}[The threshold need not have period exactly \(d\)]
@@ -254,7 +254,7 @@ after the extension endpoint.
 \end{remark}
 
 \begin{remark}
-A threshold is an actual scan position, not merely a point in the mathematical string. If the scan has reached an event \((x,d)\), every skipped cut has a local-period witness smaller than \(d\). The threshold-doubling lemma says all cuts strictly between \(H_x\) and \(N_x\) also have local period smaller than \(d\). Consequently no legal skip can pass over \(N_x\). This fact is used in the global invariant in \cref{sec:correctness}.
+Suppose the scan processes an event \((x,d)\) with \(d>1\) and advances to \(q\). For \(j\in[x,H_x]\) we have \(\mu(j)\le d\), possibly with equality. For \(H_x<j<q\) we have \(\mu(j)<d\), since a legal jump stops at or before \(N_x\). Until the scan reaches \(N_x\), every subsequent event has weight below \(d\) by \cref{lem:doubling}. Its skips therefore cannot include \(N_x\), where the local period is at least \(2d\). See \cref{sec:correctness} for the invariant.
 \end{remark}
 
 \section{Near-doubling and the periodic template}\label{sec:near}
@@ -263,7 +263,7 @@ The doubling lemma leaves one case in which a previous event is useful: two succ
 \[
  2a\le D<\frac{7a}{3}.
 \]
-Put \(b=D-2a\). Then \(0\le b<a/3\). In fact \(b>0\): if \(D=2a\), the length-\(D\) right half at \(i\) would be a length-\(2a\) factor of an \(a\)-periodic template and would have border length \(a\), contrary to \cref{lem:unbordered}.
+Put \(b=D-2a\). In fact \(0<b<a/3\). If \(D=2a\), then \(\LP(i,2a)\) compares \(H_v-a\) with \(H_v+a\), since \(H_v<i<H_v+a\) and \(H_v+a<n\). The run gives \(w[H_v-a]=w[H_v]\), contradicting the mismatch \(w[H_v]\ne w[H_v+a]\). This also covers a truncated right half at \(i\).
 
 \begin{lemma}[Long comparison runs in an \(AAB\) template]\label{lem:aab-runs}
 Let \(V=(AAB)^{\mathbb Z}\), where \(A\) is unbordered, \(|A|=a\), and \(|B|=b\) with \(0<b<a\). Every maximal interval of consecutive integers on which \(V[t]=V[t+a]\) and whose length is at least \(a\) has the same right endpoint modulo \(2a+b\).
@@ -279,22 +279,22 @@ which is a nonempty proper border of \(A\). Any other run of length at least \(a
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=0.72cm,y=0.72cm,>=Latex]
+\begin{tikzpicture}[x=1.2cm,y=0.8cm,>=Latex]
   \draw[thick] (0,0) rectangle (3,0.55);
   \draw[thick] (3,0) rectangle (6,0.55);
-  \draw[thick] (6,0) rectangle (7.1,0.55);
-  \node at (1.5,0.28) {$A$}; \node at (4.5,0.28) {$A$}; \node at (6.55,0.28) {$B$};
-  \node[below] at (3,-0.05) {$a$}; \node[below] at (6,-0.05) {$2a$}; \node[below] at (7.1,-0.05) {$D=2a+b$};
+  \draw[thick] (6,0) rectangle (6.8,0.55);
+  \node at (1.5,0.28) {$A$}; \node at (4.5,0.28) {$A$}; \node at (6.4,0.28) {$B$};
+  \foreach \x/\t in {0/0,3/a,6/2a,6.8/D} \node[below] at (\x,0) {$\t$};
   \draw[very thick,blue] (0,0.82)--(3,0.82);
   \node[above,blue] at (1.5,0.82) {unbordered block};
-  \draw[->,thick] (0,-0.48)--(7.1,-0.48) node[midway,below] {one period of the template};
+  \draw[<->,thick] (0,-0.84)--(6.8,-0.84) node[midway,below] {one period of length \(D=2a+b\)};
 \end{tikzpicture}
 \caption{The period block in the near-doubling case. The two copies of the unbordered word \(A\) are followed by a short separator \(B\), with \(0<|B|<|A|/3\).}
 \label{fig:aab}
 \end{figure}
 
 \begin{lemma}[Near-doubling reuse]\label{lem:near-reuse}
-Let \(v,i\) be internal events with weights \(a,D\), respectively, where \(i=N_v\) and \(2a\le D<7a/3\). Let \(N_i\) be the threshold of the event at \(i\). In \((H_i,N_i)\), every non-unit local period is less than \(2a/3\), except possibly the value \(a\). If an event \(h\) of weight \(a\) occurs there, its ordinary extension endpoint satisfies
+Let \(v,i\) be internal events before \(c_*\) with weights \(a,D\), where \(i=N_v\) and \(2a\le D<7a/3\). Let \(N_i\) be the threshold of the event at \(i\). In \((H_i,N_i)\), every non-unit local period is less than \(2a/3\), except possibly the value \(a\). If an event \(h\) of weight \(a\) occurs there, its ordinary extension endpoint satisfies
 \[
  H_h>H_i,\quad H_h<N_i,\quad H_h\equiv H_v\pmod D,
  \quad w[H_h:H_h+a)=w[H_v:H_v+a),
@@ -313,7 +313,7 @@ Suppose now that a cut of weight \(a\) occurs in \((C_i,N_i)\), and let \(J\) be
 \[
  w[H_J:H_J+a)=w[H_v:H_v+a).
 \]
-The terminal-block threshold lemma gives \(N_J\le N_i\), because \(H_J<N_i\) and \(\mu(N_i)\ge D\ge2a\). If the inequality were strict, then \(N_J\in(C_i,N_i)\) would have local period at least \(2a\), contradicting the AAB bound just proved. Thus \(N_J=N_i\). Applying threshold doubling to event \(J\) shows that every cut in \((H_J,N_i)\) has non-unit local period below \(a/2\). Consequently all weight-\(a\) cuts in this interval lie in the same comparison run \([J,H_J]\), and share its endpoint. The ordinary extension of any such cut is therefore the same run endpoint. Since the scan skips the interior of a comparison run, at most one such event is actually evaluated.
+The terminal-block threshold lemma gives \(N_J\le N_i\), because \(H_J<N_i\) and \(\mu(N_i)\ge D\ge2a\). If the inequality were strict, then \(N_J\in(C_i,N_i)\) would have local period at least \(2a\), contradicting the AAB bound just proved. Thus \(N_J=N_i\). Applying threshold doubling to event \(J\) shows that every non-unit local period in \((H_J,N_i)\) is below \(a/2\). Consequently all weight-\(a\) cuts in \((C_i,N_i)\) lie in the same comparison run \([J,H_J]\), and share its endpoint. The ordinary extension of any such cut is therefore the same run endpoint. Since the scan skips the interior of a comparison run, at most one such event is actually evaluated.
 \end{proof}
 
 \section{Constant-size local candidate lists}\label{sec:candidates}
@@ -327,17 +327,17 @@ For a power of two \(L\ge8\), partition \([L,2L)\) into eight half-open buckets 
 It has length at most \(7L\).
 
 \begin{lemma}[Candidate-list lemma]\label{lem:candidates}
-There is a deterministic equality-only procedure \(\CAND(B,m)\), using \(O(L)\) time and \(O(1)\) extra words, that outputs an ordered list of at most 112 pairs \((d,H)\), determined solely by \(w,B,m\), with the following property: if \((x,d)\) is an internal event of minimum local period \(d\in B\) and its ordinary extension endpoint \(H_x\) lies in \([F,F+L)\), then \((d,H_x)\) occurs in the list.
+Given \(B,m\), the deterministic equality-only procedure \(\CAND(B,m)\) outputs an ordered list of at most 112 pairs \((d,H)\) in \(O(L)\) time and \(O(1)\) extra words. The list depends only on \(w,B,m\). If an internal event \((x,d)\) has minimum local period \(d\in B\) and ordinary extension endpoint \(H_x\in[F,F+L)\), then \((d,H_x)\) occurs in the list.
 \end{lemma}
 
 \begin{proof}
-Partition \(I\), from its left endpoint, into complete anchor blocks of length \(h\), discarding the final incomplete block. There are at most 56 anchors. For an anchor \(P=w[s:s+h)\), enumerate all offsets \(d\in B\) for which \(w[s+d:s+d+h)=P\). The admissible start interval has width at most \(h\), and the pattern has length \(h\). The Galil--Seiferas matcher enumerates its occurrences in \(O(h)\) time. By the short-window occurrence lemma (proved below), zero occurrences may be discarded, one occurrence is reported directly, and if there are at least two then all starts form an arithmetic progression with common difference \(g<h\).
+Partition \(I\), from its left endpoint, into complete anchor blocks of length \(h\), discarding the final incomplete block. There are at most 56 anchors. For an anchor \(P=w[s:s+h)\), enumerate all offsets \(d\in B\) for which \([s+d,s+d+h)\subseteq I\) and \(w[s+d:s+d+h)=P\). The admissible start interval has width at most \(h\), and the pattern has length \(h\). The Galil--Seiferas matcher enumerates its occurrences in \(O(h)\) time. By the short-window occurrence lemma (proved below), zero occurrences may be discarded, one occurrence is reported directly, and if there are at least two then all starts form an arithmetic progression with common difference \(g<h\).
 
 In the multiple-occurrence case, the anchor block and the union of the occurrence blocks are portions of two words with period \(g\) and the same phase. Extend these two periodic portions maximally inside \(I\), obtaining intervals \([\ell_0,r_0)\) and \([\ell_1,r_1)\). For a candidate offset \(d\) in the progression, the equality run beginning at the anchor can end earlier on the left or right only when one of the two periodic intervals is exited first. If the two right boundaries are reached simultaneously, then \(d=r_1-r_0\); if the two left boundaries are reached simultaneously, then \(d=\ell_1-\ell_0\). For every other offset, the first exit is a mismatch, because one side has left its maximal period-\(g\) interval while the other side still follows the common period-\(g\) template. We may therefore discard all nonexceptional offsets: if a genuine event's unbordered half-block were contained in such an equality run, that half-block would have period \(g<h\le d\), contradicting \cref{lem:unbordered}. Report the at most two exceptional offsets that belong to the occurrence progression.
 
 To report an offset \(d\), extend the equality run from the anchor to the left and right inside \(I\). If its right endpoint is \(H\), its left endpoint is \(S\), \(H\in[F,F+L)\), and \(H-S\ge d\), output \((d,H)\). There are at most two reports per anchor, so the list has at most \(2\cdot56=112\) entries. Each report costs \(O(L)\), and there are a constant number of anchors, giving \(O(L)\) total time.
 
-It remains to prove completeness. Let \((x,d)\) be a genuine event with endpoint \(H\in[F,F+L)\). In the periodic run, choose the last cut \(C\in[x,H]\) congruent to \(x\) modulo \(d\). Then \(H-d<C\le H\), and both halves of the square at \(C\) are unbordered. Its left half \([C-d,C)\) contains a complete anchor block because \(d\ge L=8h\); for the small singleton scales this is immediate. The square and its right extension endpoint, including the terminal mismatch, lie in \(I\): the left end exceeds \(H-2d\ge F-4L\), and the right end is below \(H+d<F+3L\). The chosen anchor therefore has an occurrence at offset \(d\), and the equality run from that anchor contains the whole unbordered half-block. It cannot be discarded as a nonexceptional offset, since that would make the half-block have period \(g<h\le d\). Its report has length at least \(d\) and ends exactly at \(H\). Thus \((d,H)\) is output.
+It remains to prove completeness. Let \((x,d)\) be a genuine event with endpoint \(H\in[F,F+L)\). In the periodic run, choose the last cut \(C\in[x,H]\) congruent to \(x\) modulo \(d\). Then \(H-d<C\le H\), and both halves of the square at \(C\) are unbordered. Its left half \([C-d,C)\) contains a complete anchor block because \(d\ge L=8h\); for the small singleton scales this is immediate. The square and its extension lie in \(I\), since \(C-d>H-2d\ge F-4L\) and \(C+d\le H+d<F+3L\). Thus the window also contains the terminal mismatch if \(H+d<n\), and reaches the input boundary otherwise. The chosen anchor therefore has an occurrence at offset \(d\), and the equality run from that anchor contains the whole unbordered half-block. It cannot be discarded as a nonexceptional offset, since that would make the half-block have period \(g<h\le d\). Its report has length at least \(d\) and ends exactly at \(H\). Thus \((d,H)\) is output.
 \end{proof}
 
 \begin{lemma}[Short-window occurrence progression]\label{lem:short-ap}
@@ -363,7 +363,7 @@ For an event \((x,a,H)\), store the rank \(r\) of \((a,H)\) in \(\CAND(B(a),m)\)
 \]
 These three possibilities have distinct residues modulo four. The current cut and the stored residue therefore recover \(m\) uniquely. Reconstructing the candidate list and selecting rank \(r\) recovers the exact pair \((a,H)\), and hence the exact threshold distance \(f=N-H\). The list rank needs seven bits (112 possibilities plus the invalid value); the residue needs two bits.
 
-By \cref{lem:doubling}, simultaneously pending non-unit events have weights separated by a factor of at least two. Therefore at most one pending record occupies any bucket. At a current event of weight \(D\), every pending event is in exactly one of two states: if its threshold has been reached, then \(D\ge2a\); if it has not been reached, then \(D<a/2\) (for \(D=1\), all non-unit pending records are in the latter state). Thus scanning all pending buckets up to \(B(D)\) decodes exactly the records whose thresholds have been reached. In particular, no threshold is inferred from a rounded coordinate.
+By \cref{lem:doubling}, simultaneously pending non-unit events have weights separated by a factor of at least two. Therefore at most one pending record occupies any bucket. At a current event of weight \(D\), a pending event of weight \(a\) is due if the scan has reached its threshold, in which case \(D\ge2a\). Otherwise \(D\le a/2\), with strict inequality for \(D>1\). Scanning all pending buckets up to \(B(D)\) therefore decodes exactly the due records. No threshold is inferred from a rounded coordinate.
 
 \subsection{Target records}
 
@@ -545,15 +545,15 @@ We state one invariant that covers both ordinary extensions and cached jumps. At
 \item each valid target is an exact certificate for its reconstructed pair \((a,G)\): the terminal block at \(G\) equals the source block, and its stored jump is no larger than the intrinsic threshold distance.
 \end{enumerate}
 
-The pending assertion is initialized when an event is processed: its threshold is strictly after its extension endpoint. It is preserved because \cref{lem:doubling} says the threshold is an actual scan position. The candidate rank and residue reconstruct the exact event at that position. The separation assertion follows from the same lemma: before its threshold, every later non-unit local period is smaller than half the pending weight.
+A new pending record satisfies \(H_i<c'\le N_i\) because the effective jump is positive and at most the intrinsic threshold distance. At every scan position strictly between its endpoint and threshold, \cref{lem:doubling} gives the separation assertion for non-unit weights. For \(D=1\) it follows from \(a\ge2\).
 
 Suppose the current local period is \(D<p\). By \cref{lem:leftmost}, it is internal. Every cut in the ordinary extension interval \([i,H_i]\) has a feasible period \(D\), hence local period at most \(D<p\). If a target jump is taken, the terminal-block threshold lemma says that every additionally skipped cut before the true threshold has a feasible local period strictly smaller than \(D\). Thus no skipped cut is critical.
 
 More importantly, no pending threshold is crossed. Let \((a,H,N)\) be any pending record whose threshold is still in the future. By the invariant, \(a\ge2D\). Every cut skipped by the ordinary extension has local period at most \(D<a\). Every cut additionally skipped by a target jump has local period strictly smaller than \(D<a\). Since \(N\) is the first cut after \(H\) with local period at least \(a\), none of these skipped cuts can be \(N\) or lie beyond it. Therefore the pointer remains at most every pending threshold. This is the global non-overtaking property; it applies to all pending records simultaneously, not just the source certificate used to justify the current target.
 
-At the next iteration, any pending threshold reached at the current cut is decoded. At such a cut the current local period is at least its weight and, by threshold doubling, at least twice that weight. Any pending threshold not yet reached has current local period less than half its weight. Consequently all and only the due records lie in buckets no larger than the current bucket. Their residues recover the correct grid cell, and the candidate rank recovers the exact endpoint and weight. Two due records cannot occupy the same bucket, and at most one due record can satisfy the near-doubling inequalities, because two pending weights are separated by a factor of at least two whereas the interval \([3D/7,D/2]\) has ratio less than \(7/6\).
+At a nonterminal iteration with current weight \(D\), each due record has weight \(a\) with \(2a\le D\). Each remaining pending record has \(a\ge2D\). Thus precisely the due records lie in buckets up to \(B(D)\). Their residues recover the correct grid cells and the candidate ranks recover the exact endpoints and weights. The near-doubling test accepts \(a\in(3D/7,D/2]\). Any two such weights have ratio strictly below \(7/6\), whereas pending weights differ by a factor of at least two. Hence at most one source qualifies.
 
-Target soundness follows because the two blocks lie in one period-\(D\) interval at the same phase. The stronger availability statement needed by the amortized analysis is \cref{lem:target-availability}: whenever the near-doubling event of weight \(a\) remains to be evaluated, its target is created, cannot be overwritten or expire, and is hit at that event. If its endpoint has already been passed by the quantized jump, the event itself has been skipped and the remaining interval is already shorter than \(b(a)\). The grid displacement is updated exactly as the scan moves; a negative displacement means the target cell has been passed and the record is invalidated. Exact candidate reconstruction prevents a stale target in the same cell from being mistaken for a different endpoint.
+Target soundness follows from equality of the blocks at the same phase in one period-\(D\) interval. If the scan reaches the weight-\(a\) event before \(N_i\), \cref{lem:target-availability} guarantees a hit there, leaving fewer than \(b(a)\) positions before \(N_i\). If the jump at \(i\) passes the proposed endpoint \(G\), the bound is instead \(N_i-c'<b(D)\), by rounding at weight \(D\). The skipped event contributes no weight in \cref{sec:time}. Grid updates invalidate a target once its cell has been passed, and exact reconstruction prevents a false hit within the same cell.
 
 Every iteration advances the pointer by at least one. It never advances beyond \(c_*\). By \cref{lem:leftmost}, at \(c_*\) the local period is \(p\), so the algorithm returns there. This proves correctness.
 
@@ -569,7 +569,7 @@ Two distinct actual events whose weights both lie in the same dyadic interval \(
 Suppose two such events occur at cuts \(x<y<x+s\), with weights \(d,e\in[s,2s)\). If \(d\ne e\), their local squares overlap and the left half of the later square crosses the earlier cut; the gap lemma forces one weight to be below half the other or at least twice it, contrary to both lying in \([s,2s)\). If \(d=e\), the two equal-period squares overlap by more than one period. Their union has period \(d\), so the ordinary extension from the first event passes the second cut, contradicting that it is an actual event. Cached jumps only remove actual events and cannot invalidate the separation.
 \end{proof}
 
-For a positive integer \(q\), let \(T(q)\) be the maximum sum of weights over a contiguous segment of the actual event sequence in which every weight is at most \(q\). We prove \(T(q)=O(q)\). Starting at the first event in such a segment, repeatedly select the threshold event \(N_x\) as the next chain head, stopping when the next head lies outside the segment. By \cref{lem:doubling} and the global non-overtaking invariant, all selected heads are actual events and their weights \(a_1,\ldots,a_t\) at least double. Hence \(\sum_j a_j\le2q\). Every event after head \(j\) and before the next head has weight less than \(a_j/2\).
+For a positive integer \(q\), let \(T(q)\) be the maximum sum of weights over a contiguous segment of the actual event sequence in which every weight is at most \(q\). Allow the empty segment and round fractional arguments down. We prove \(T(q)=O(q)\). For a nonempty segment, starting at its first event, repeatedly select the threshold event \(N_x\) as the next chain head, stopping when the next head lies outside the segment. By \cref{lem:doubling} and the global non-overtaking invariant, all selected heads are actual events and their weights \(a_1,\ldots,a_t\) at least double. Hence \(\sum_j a_j\le2q\). Every event after head \(j\) and before the next head has weight less than \(a_j/2\).
 
 If \(t=1\), the remaining segment is bounded by \(T(a_1/2)\). If \(t>1\) and \(a_{t-1}\le3a_t/7\), the child segments have total parameter at most
 \[
@@ -605,7 +605,7 @@ We now account for all operations. The initial computations of \(p\) and \(k\) t
 There are eight buckets per dyadic scale and \(O(\log p)\) scales. Each bucket stores a 9-bit pending field and a 21-bit target field, for a total of 30 bits. Thus all persistent metadata uses \(O(\log p)\) bits, which is \(O(1)\) words of \(\Theta(\log(n+1))\) bits. The candidate procedure uses a constant number of matching states, interval endpoints, anchor indices, and at most 112 output pairs; it can also stream the candidates while counting their ranks. The main scan uses a constant number of indices and a single decoded source record. The PER, \(\KPRIM\), and LOCAL procedures are invoked sequentially and reuse their constant workspaces. There is no recursion, input copy, or hidden occurrence array.
 
 \paragraph{Definition-level checks.}
-The repository contains two C++ checkers. They compute global and local periods, cyclic thresholds, and candidate lists by slow direct definitions. The constant-space checker stores the persistent pending and target fields in packed 32-bit slots, but its oracle arrays, event traces, and candidate enumeration vectors are test instrumentation. It is therefore a correctness and representation checker, not an implementation of the theoretical \(O(n)\)-time algorithm. In particular, its nested loops must not be used to infer the asymptotic running time of the algorithm proved here.
+The repository contains three C++ checkers. Two check the scans against direct definitions. The third tests individual lemmas and the appendix procedures. The constant-space checker stores the persistent pending and target fields in packed 32-bit slots, but its oracle arrays, event traces, and candidate enumeration vectors are test instrumentation. It is therefore a correctness and representation checker, not an implementation of the theoretical \(O(n)\)-time algorithm. In particular, its nested loops must not be used to infer the asymptotic running time of the algorithm proved here.
 
 The constant-space checker was run on 847,005 inputs: 820,987 restricted-growth equality patterns of lengths at most 11, 18 recursively generated examples, 6,000 random or perturbed-periodic words, and 20,000 constructed near-doubling AAB examples. The quantization constants were not uniform across this suite: the restricted-growth patterns and random/perturbed-periodic words used \(K_0=16\); each of the nine recursive-family words was checked once with \(K_0=16\) and once with the theoretical \(K_0=1024\); and the constructed AAB cases used the coarser \(K_0=8\). Thus the full 847,005-input count is a representation/correctness stress suite, not 847,005 tests of the theoretical quantization constant. The \(K_0=8\) and \(K_0=16\) runs deliberately produce more partial jumps and test the safety and encoding of quantization, but their behavior is not used to establish the \(13/14\) theoretical recurrence for \(K_0=1024\). The run records 49,192 non-unit events, 20,021 near-doubling pairs, 906 actual reuse events, 204 partial quantized jumps, 10,799 target records, 23,715 pending decodings, and 426,121 grid updates. We recompiled and reran the constant-space checker with
 \begin{verbatim}
@@ -660,7 +660,7 @@ For \(p>1\), define
 The following block procedure computes it without an array of LCP values.
 
 \begin{lemma}[Block maximum]\label{lem:blockmax}
-Let \([a,b)\) be an interval of candidate shifts of width at most \(L\), and put \(H=\min(2L,n)\). The maximum of the LCP values truncated at \(H\) over these shifts, with value zero if it is below \(L\), can be computed in \(O(L)\) time and constant extra words.
+Let \(1\le L\le n\) and let \([a,b)\) be a nonempty interval of candidate shifts of width at most \(L\), and put \(H=\min(2L,n)\). The maximum of the LCP values truncated at \(H\) over these shifts, with value zero if it is below \(L\), can be computed in \(O(L)\) time and constant extra words.
 \end{lemma}
 
 \begin{proof}
@@ -712,12 +712,12 @@ in which case the suffix has ended, or the next occurrence-side
 comparison fails while the prefix template continues. Hence
 \(\lambda_H(x)=B_x\). If \(A=B_x=H\), the truncated LCP is \(H\).
 
-The only unresolved case is \(A=B_x<H\). Both periodic extensions
-then end at the same absolute position, so both symbols may leave
-their templates in the same way and the LCP may continue. Equality
+The only unresolved case is \(A=B_x<H\). The two extensions end
+at the same relative offset \(A\), at positions \(A\) and \(E=x+A\).
+If \(E<n\), both symbols may still agree and the LCP may continue. Equality
 \(A=E-x\) determines \(x=E-A\), so at most one progression start
 is exceptional. Check that one LCP directly, for at most \(H\le2L\)
-additional comparisons. There are fewer than \(L\) progression
+additional comparisons. There are at most \(L\) progression
 starts, and all nonexceptional values are obtained in constant time
 per start. Thus the occurrence search, the two template extensions,
 the scan of the progression, and the single exceptional comparison
