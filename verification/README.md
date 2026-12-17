@@ -82,6 +82,11 @@ cd verification/lean
 python3 check.py --independent --stress
 ```
 
+The [verify workflow](../.github/workflows/verify.yml) runs this command on
+pushes and pull requests in a separate job from the C++ checkers. When
+updating [lean-toolchain](lean/lean-toolchain), also update the SHA-256 of
+the Linux release archive in the workflow.
+
 - `python3 check.py` compiles all modules in a fresh temporary directory
   with warnings treated as errors, checks the axiom reports for the
   declarations in [`Audit.lean`](lean/Audit.lean), and replays each module with

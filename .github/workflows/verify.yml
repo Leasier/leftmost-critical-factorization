@@ -4,11 +4,16 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   checkers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build and run the checkers, compare with the recorded outputs
         working-directory: verification
         run: |
@@ -19,3 +24,34 @@ jobs:
           ./threshold_audit | diff - threshold-audit-results.txt
           ./threshold_constant_audit | diff - threshold-constant-audit-results.txt
           ./lemma_audit | diff - lemma-audit-results.txt
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: verification/lean
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        run: |
+          toolchain=$(cat lean-toolchain)
+          if ! [[ "$toolchain" =~ ^leanprover/lean4:v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Expected leanprover/lean4:vX.Y.Z in lean-toolchain" >&2
+            exit 1
+          fi
+          version=${BASH_REMATCH[1]}
+          archive="$RUNNER_TEMP/lean.tar.zst"
+          curl -fsSL --retry 3 --speed-time 60 --continue-at - -o "$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst"
+          # Update this SHA-256 when changing lean-toolchain.
+          echo "7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43  $archive" | sha256sum -c -
+          tar --zstd -xf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
+      - name: Rebuild, replay, independently check and run the regressions
+        env:
+          LEAN_NUM_THREADS: "2"
+        run: python3 check.py --independent --stress
