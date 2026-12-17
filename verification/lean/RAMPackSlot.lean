@@ -13,20 +13,58 @@ namespace Leftmost.RAM.Refresh
 
 variable {I : Type} {C : Ctx I} {b d l r : I → Nat}
 
-def encode_pending {p : I → Option Pending} (h : Can C (fun i => pending (p i))) :
+private def field (C : Ctx I) (j : Nat) (inside : ∀ i, j < (C.arg i).length) :
+    Num C (fun i => ((C.arg i).drop j).headD 0) := by
+  apply Num.reg C j
+  intro i
+  have pos : 0 < ((C.arg i).drop j).length := by rw [List.length_drop]; exact Nat.sub_pos_of_lt (inside i)
+  cases e : (C.arg i).drop j with
+  | cons => rfl
+  | nil => rw [e] at pos; exact False.elim (Nat.not_lt_zero _ pos)
+
+/-- Compute each changed record once. Each active slot is valid, so
+the encoding uses only small fields, even when its input also carries
+the entire packed table. -/
+def encode_pending {p : I → Option Pending} (h : Can C (fun i => pending (p i)))
+    (ok : ∀ i, C.ok i → ∀ u, p i = some u → u.Valid) :
     Num C (fun i => pendingBits (p i)) := by
-  have zero := Num.lit C 0
-  have bits := ((h.get 1).add (Num.lit C 1)).add ((Num.lit C 128).mul (h.get 2))
-  refine Num.congr (Num.ite ((h.get 0).eq zero) (zero.on _) (bits.on _)) ?_
+  have bound (i) (hi : C.ok i) : Bound (C.a i).n 7 (pending (p i)) := by
+    have small (z) : z ≤ 127 → Fits (C.a i).n 7 z := (Fits.lit _ 127).down
+    cases e : p i with
+    | none => exact ⟨by decide, fun z hz => small z (by simp [pending] at hz; omega)⟩
+    | some u =>
+      obtain ⟨rank,residue⟩ := ok i hi u e
+      exact ⟨by change 3 ≤ 7; decide, fun z hz => small z (by simp [pending] at hz; omega)⟩
+  let record := {h with result := ⟨7,7,bound⟩}
+  let D := C.replace record
+  apply record.follow
+  have get (j : Nat) (lt : j < 3) : Num D (fun i => ((pending (p i)).drop j).headD 0) :=
+    field D j (fun i => by change j < (pending (p i)).length; cases p i <;> exact lt)
+  have zero := Num.lit D 0
+  have bits := ((get 1 (by decide)).add (Num.lit D 1)).add ((Num.lit D 128).mul (get 2 (by decide)))
+  refine Num.congr (Num.ite ((get 0 (by decide)).eq zero) (zero.on _) (bits.on _)) ?_
   intro i _
   cases p i <;> rfl
 
-def encode_target {t : I → Option Target} (h : Can C (fun i => saved (t i))) :
+def encode_target {t : I → Option Target} (h : Can C (fun i => saved (t i)))
+    (ok : ∀ i, C.ok i → ∀ u, t i = some u → u.Valid) :
     Num C (fun i => targetBits (t i)) := by
-  have zero := Num.lit C 0
-  have top := (h.get 2).add ((Num.lit C 8).mul (h.get 3))
-  have bits := ((h.get 1).add (Num.lit C 1)).add ((Num.lit C 128).mul top)
-  refine Num.congr (Num.ite ((h.get 0).eq zero) (zero.on _) (bits.on _)) ?_
+  have bound (i) (hi : C.ok i) : Bound (C.a i).n 11 (saved (t i)) := by
+    have small (z) : z ≤ 2047 → Fits (C.a i).n 11 z := (Fits.lit _ 2047).down
+    cases e : t i with
+    | none => exact ⟨by decide, fun z hz => small z (by simp [saved] at hz; omega)⟩
+    | some u =>
+      obtain ⟨rank,delta,units⟩ := ok i hi u e
+      exact ⟨by change 4 ≤ 11; decide, fun z hz => small z (by simp [saved] at hz; omega)⟩
+  let record := {h with result := ⟨11,11,bound⟩}
+  let D := C.replace record
+  apply record.follow
+  have get (j : Nat) (lt : j < 4) : Num D (fun i => ((saved (t i)).drop j).headD 0) :=
+    field D j (fun i => by change j < (saved (t i)).length; cases t i <;> exact lt)
+  have zero := Num.lit D 0
+  have top := (get 2 (by decide)).add ((Num.lit D 8).mul (get 3 (by decide)))
+  have bits := ((get 1 (by decide)).add (Num.lit D 1)).add ((Num.lit D 128).mul top)
+  refine Num.congr (Num.ite ((get 0 (by decide)).eq zero) (zero.on _) (bits.on _)) ?_
   intro i _
   cases t i <;> rfl
 
@@ -82,7 +120,8 @@ def update_saved {t : I → Option Target} {u : I → Option (Nat × Target)}
     simp [fresh, updateSaved]
     split <;> rfl
 
-def changed (x : I → Refresh) (input : Can C (fun i => (x i).args)) (index : Num C b) :
+def changed (x : I → Refresh) (input : Can C (fun i => (x i).args)) (index : Num C b)
+    (valid : ∀ i, C.ok i → ((x i).entries (b i)).Valid) :
     Num C (fun i => ((x i).entries (b i)).encode) := by
   have table : Num C (fun i => (x i).table) := input.get 0
   have start : Num C (fun i => (x i).i) := input.get 1
@@ -100,6 +139,7 @@ def changed (x : I → Refresh) (input : Can C (fun i => (x i).args)) (index : N
     cases (x i).push <;> rfl
   have p := update_pending current index (table.pending index) push
   have t := update_saved index start stop (table.saved index) put
-  exact (encode_pending p).add ((Num.lit C 512).mul (encode_target t))
+  exact (encode_pending p (fun i h => (valid i h).1)).add
+    ((Num.lit C 512).mul (encode_target t (fun i h => (valid i h).2)))
 
 end Leftmost.RAM.Refresh

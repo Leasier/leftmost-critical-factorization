@@ -79,7 +79,8 @@ theorem scale_le_size {a : Tape} {x : Frame} (hx : pre a x) :
 def body (read : ReadPairImpl) :
     Impl args pre (fun a x => tag args (step a x)) fee := by
   intro k
-  let C := context args pre fee k
+  apply Can.frame (context args pre fee k) 5 (fun _ => rfl)
+  let C := (context args pre fee k).frame 5 (fun _ => rfl)
   have n : Num C (fun i => i.2.n) := Num.reg C 0 (fun _ => rfl)
   have pos : Num C (fun i => i.2.pos) := Num.reg C 1 (fun _ => rfl)
   have d : Num C (fun i => i.2.d) := Num.reg C 2 (fun _ => rfl)
@@ -122,8 +123,33 @@ def body (read : ReadPairImpl) :
   · rw [ite_eq_right e,ite_eq_right e]
     cases entry i.1 i.2 (i.2.count-1) <;> rfl
 
-def impl (read : ReadPairImpl) : Impl args pre out pot :=
-  Impl.loop bounded law (body read)
+/-- The selected pair comes from one candidate cell. Its coordinates
+fit in index words, even though the search also carries a packed table. -/
+def impl (read : ReadPairImpl) : Impl args pre out pot := by
+  intro k
+  let run := Impl.loop bounded law (body read) k
+  refine {run with result := ⟨3,1,?_⟩}
+  rintro ⟨a,x⟩ hx
+  refine ⟨Nat.le_of_eq (optionalPair_length _), ?_⟩
+  change ∀ z ∈ out a x, Fits a.n 1 z
+  have zero : Fits a.n 1 0 := Nat.two_pow_pos _
+  have one : Fits a.n 1 1 := Fits.lit a.n 1
+  unfold out
+  cases e : pick (entry a x) x.count with
+  | none => simp [optionalPair,zero]
+  | some pair =>
+    obtain ⟨d,G⟩ := pair
+    obtain ⟨b,_,hit⟩ := pick_some e
+    have found := (nearEntry_iff.mp hit).1
+    obtain ⟨p,_,got⟩ := Option.bind_eq_some_iff.mp found
+    have hn : x.n = a.n := hx.1.1
+    rw [hn] at got
+    have data := (TimedScan.cells_fit a.w a.n b (recoverCell (x.pos / bandScale b) p.residue)).2 d G
+    rw [TimedScan.cells_value] at data
+    obtain ⟨first,last⟩ := data (List.mem_of_getElem? got)
+    have left : Fits a.n 1 d := first
+    have right : Fits a.n 1 G := last
+    simp [optionalPair,one,left,right]
 
 end Search
 

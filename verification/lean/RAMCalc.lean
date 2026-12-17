@@ -15,6 +15,8 @@ structure Ctx (I : Type) where
   ok : I → Prop
   budget : I → Nat
   bound : {k : Nat // ∀ i, ok i → Bound (a i).n k (arg i)}
+  count : {m : Nat // ∀ i, ok i → (arg i).length ≤ m} :=
+    ⟨bound.1,fun i hi => (bound.2 i hi).1⟩
 
 variable {I X : Type}
 
@@ -24,6 +26,7 @@ def Ctx.on (C : Ctx I) (P : I → Prop) : Ctx I where
   ok i := C.ok i ∧ P i
   budget := C.budget
   bound := ⟨C.bound.1,fun i hi => C.bound.2 i hi.1⟩
+  count := ⟨C.count.1,fun i hi => C.count.2 i hi.1⟩
 
 /-- Keep output width, length and the cost of temporary storage separate.
 Reading one field of a long tuple need not inflate all later values. -/

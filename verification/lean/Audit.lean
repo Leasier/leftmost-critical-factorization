@@ -798,12 +798,18 @@ corresponding module below.
 #print axioms Leftmost.RAM.VM.emit
 #print axioms Leftmost.RAM.VM.regions_pos
 #print axioms Leftmost.RAM.VM.room
+#print axioms Leftmost.RAM.VM.Frame.trans
+#print axioms Leftmost.RAM.VM.Frame.keeps
 #print axioms Leftmost.RAM.VM.Block.mono
 #print axioms Leftmost.RAM.VM.Block.seq
 #print axioms Leftmost.RAM.VM.clear
+#print axioms Leftmost.RAM.VM.moveTuple_run
 #print axioms Leftmost.RAM.VM.prim_run
 
 -- RAMVMControl.lean
+#print axioms Leftmost.RAM.VM.project_run
+#print axioms Leftmost.RAM.VM.projection_eval
+#print axioms Leftmost.RAM.VM.pushWord_run
 #print axioms Leftmost.RAM.VM.pair_run
 #print axioms Leftmost.RAM.VM.select_run
 #print axioms Leftmost.RAM.VM.branch_run
@@ -811,6 +817,7 @@ corresponding module below.
 #print axioms Leftmost.RAM.VM.more_run
 
 -- RAMVMCompiler.lean
+#print axioms Leftmost.RAM.VM.simulateAt
 #print axioms Leftmost.RAM.VM.simulate
 #print axioms Leftmost.RAM.VM.placed
 #print axioms Leftmost.RAM.VM.stop

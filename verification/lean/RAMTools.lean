@@ -102,9 +102,9 @@ private theorem fee_plus {a b d r : Nat} (ha : a ≤ k*(d+1)) (hb : b ≤ l*(d+1
   omega
 
 def Can.input (C : Ctx I) : Can C C.arg := by
-  obtain ⟨k,hk⟩ := C.bound
-  refine ⟨.prim .id,k,1,⟨k,k,hk⟩,fun i hi => ?_⟩
-  exact ⟨1,.prim (hk i hi) (hk i hi),by rw [Nat.one_mul]; omega⟩
+  refine ⟨.prim .id,C.bound.1,1,⟨C.count.1,C.bound.1,
+    fun i hi => ⟨C.count.2 i hi,(C.bound.2 i hi).2⟩⟩,fun i hi => ?_⟩
+  exact ⟨1,.prim (C.bound.2 i hi) (C.bound.2 i hi),by rw [Nat.one_mul]; omega⟩
 
 def Can.append (ha : Can C u) (hb : Can C v) : Can C (fun i => u i ++ v i) := by
   obtain ⟨p,k,c,sa,hp⟩ := ha
@@ -177,11 +177,30 @@ def Num.small (h : Num C f) : Small C f := by
 def Num.cons (h : Num C f) (hs : Can C v) : Can C (fun i => f i :: v i) :=
   Can.cons h hs
 
+/-- Project one field with a zero default. On a tuple of length at most
+one, binary addition reads the first field (or zero) and adds zero.
+No tuple copy or append is needed to provide the default. -/
 def Can.get (h : Can C v) (j : Nat) : Num C (fun i => ((v i).drop j).headD 0) := by
-  apply Can.congr (((h.drop j).append (Num.lit C 0)).take 1)
-  intro i _
-  change (((v i).drop j ++ [0]).take 1) = [((v i).drop j).headD 0]
-  cases (v i).drop j <;> rfl
+  let pick := Code.seq (.prim (.drop j)) (.prim (.take 1))
+  let read := Code.seq pick (.prim (.bin .add))
+  have head (i) (hi : C.ok i) : Fits (C.a i).n h.result.width (((v i).drop j).headD 0) := by
+    cases e : (v i).drop j with
+    | nil => exact Nat.two_pow_pos _
+    | cons a tl =>
+      exact (h.result.check i hi).2 a (List.mem_of_mem_drop (by rw [e]; exact .head _))
+  refine ⟨.seq h.code read, max h.k 1, h.ticks+6, Shape.one head, fun i hi => ?_⟩
+  obtain ⟨t,run,fee⟩ := h.run i hi
+  have r := run.mono (Nat.le_max_left h.k 1)
+  have tail := r.bounds.2.drop j
+  have one := tail.take 1
+  have value : (Prim.bin .add).run (C.a i).w (C.a i).n (((v i).drop j).take 1) =
+      [((v i).drop j).headD 0] := by cases (v i).drop j <;> rfl
+  have out : Bound (C.a i).n (max h.k 1) [((v i).drop j).headD 0] :=
+    ⟨Nat.le_max_right _ _, fun _ hx => List.mem_singleton.mp hx ▸ tail.head⟩
+  rw [← value] at out ⊢
+  refine ⟨_, .seq r (.seq (.seq (.prim r.bounds.2 tail) (.prim tail one)) (.prim one out)), ?_⟩
+  rw [Nat.add_mul]
+  omega
 
 def Small.down (h : Small C f) (le : ∀ i, C.ok i → g i ≤ f i) : Small C g := by
   obtain ⟨k,b⟩ := h

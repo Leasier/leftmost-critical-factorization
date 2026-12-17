@@ -140,7 +140,8 @@ theorem Valid.local_work (h : Valid a x) :
 def body (localQuery : LocalPeriodImpl) (move : Impl Move.args Move.Valid Move.out Move.cost) :
     Impl args Valid (fun a x => tag args (step a x)) fee := by
   intro k
-  let C := context args Valid fee k
+  apply Can.frame (context args Valid fee k) 5 (fun _ => rfl)
+  let C := (context args Valid fee k).frame 5 (fun _ => rfl)
   have n : Num C (fun i => i.2.n) := Num.reg C 0 (fun _ => rfl)
   have p : Num C (fun i => i.2.p) := Num.reg C 1 (fun _ => rfl)
   have levels : Num C (fun i => i.2.p.log2+1) := Num.reg C 2 (fun _ => rfl)
@@ -160,7 +161,7 @@ def body (localQuery : LocalPeriodImpl) (move : Impl Move.args Move.Valid Move.o
       (n.cons (p.cons cut)) ?_ ⟨54, fun i hi => (ok i hi).local_work⟩
     intro i hi
     have h := ok i hi
-    dsimp only [C,context]
+    dsimp only [C,Ctx.frame,context]
     rw [← h.size]
     exact ⟨rfl,h.problem.period,h.cut⟩
   have d : Num C (fun i => weight i.1 i.2) :=

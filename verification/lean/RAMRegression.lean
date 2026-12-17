@@ -78,8 +78,49 @@ private def checkALU : IO Unit := do
             tests := tests+1
   IO.println s!"Checked {tests} finite-word ALU cases."
 
+/-- Exercise the compiler on arbitrary input tuples and dirty scratch space.
+An unused field is all ones, so a bad length check cannot pass as zero. -/
+private def checkBlock (k : Nat) (p : Code) (input expected : List Nat)
+    (fuel : Nat := 300) : IO Unit := do
+  let rom := VM.assemble k p
+  let d := VM.cells k p
+  let n := 3
+  let w := VM.multiplier k d rom * (n.log2+1)
+  let dirty := 2^w - 1
+  let fields := input.length :: input
+  let init : VM.File d := {
+    mem := Vector.ofFn (fun j => (fields[j.val]?).getD dirty)
+    i := dirty, j := dirty, rem := dirty, tmp := dirty }
+  let some (out,_) := observe (fun i j => i == j) (BitVec.ofNat w n)
+      (VM.Bits.image w rom) fuel 0 (VM.Bits.pack w init) 0
+    | throw (IO.userError s!"Invalid halt or timeout on {repr p} with {input}")
+  let want := expected.length :: expected
+  for j in [:want.length] do
+    unless (out.mem[j]?).map BitVec.toNat == want[j]? do
+      throw (IO.userError s!"Unexpected cell {j} on {repr p} with {input}")
+
+private def checkCompiler : IO Unit := do
+  let field := fun j => Code.seq (.prim (.drop j)) (.prim (.take 1))
+  -- A direct projection takes at most two instructions plus the halt.
+  checkBlock 0 (field 0) [] [] 2
+  checkBlock 4 (field 4) [1,2,3,0] [] 2
+  checkBlock 4 (field 2) [1] [] 3
+  checkBlock 4 (field 3) [0,1,2,3] [3] 3
+  -- The left fan must preserve the right result, including the literal.
+  checkBlock 4 (.fan (.fan (field 1) (field 2)) (.fan (field 0) (.prim (.lit 3))))
+    [1,0,2] [0,2,1,3]
+  -- Run each arm out of place, then read the untouched argument.
+  let choose := Code.cond (field 0) (.seq (.prim .id) (.prim (.drop 2))) (field 2)
+  checkBlock 4 (.fan (field 1) choose) [1,3,0,2] [3,0,2]
+  checkBlock 4 (.fan (field 1) choose) [0,3,2] [3,2]
+  checkBlock 4 (.fan (.prim (.take 2)) (.prim (.bin .add))) [1,2,0] [1,2,3]
+  -- The two back edges must skip the initial copy of [1,1,0,2].
+  checkBlock 4 (.fan (field 3) (.loop (.prim .id))) [1,1,0,2] [2,2]
+  IO.println "Checked compiler projections, saved tuples, branches and loop re-entry."
+
 def main : IO Unit := do
   checkALU
+  checkCompiler
   let p := Solver.program
   let a := Solver.executable
   IO.println s!"Tuple program, {nodeCount p.code} nodes, depth {depth p.code}, capacity {p.k}."

@@ -13,7 +13,16 @@ namespace Leftmost.RAM
 variable {I : Type} {C : Ctx I} {v u : I → List Nat}
 
 def Ctx.replace (C : Ctx I) {u : I → List Nat} (h : Can C u) : Ctx I :=
-  ⟨C.a, u, C.ok, C.budget, h.bound⟩
+  ⟨C.a, u, C.ok, C.budget, h.bound, ⟨h.result.count,fun i hi => (h.result.check i hi).1⟩⟩
+
+/-- Give a fixed-size frame its exact length. In particular, one packed
+field occupies a single register however many index words it needs. -/
+def Ctx.frame (C : Ctx I) (m : Nat) (len : ∀ i, (C.arg i).length = m) : Ctx I :=
+  {C with count := ⟨m,fun i _ => Nat.le_of_eq (len i)⟩}
+
+def Can.frame (C : Ctx I) (m : Nat) (len : ∀ i, (C.arg i).length = m)
+    (h : Can (C.frame m len) v) : Can C v :=
+  ⟨h.code,h.k,h.ticks,⟨h.result.count,h.result.width,h.result.check⟩,h.run⟩
 
 def Can.follow (h : Can C u) (body : Can (C.replace h) v) : Can C v := by
   obtain ⟨q,l,d,sq,run⟩ := body
